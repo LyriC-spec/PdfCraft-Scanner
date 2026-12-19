@@ -16,7 +16,7 @@
     "docs/brand/artcraft-mark.svg"
   ],
   "patches": {
-    "scanner.patch": "8f4be061c0d9bbf97cb8512a89807c8118b4ee4e881b95554c790160fe4f4364",
+    "scanner.patch": "f9328018e2c481a712aae5da8436cde77eeb84bb705bb265e62e1a897de04f9f",
     "de-scanner.patch": "4d217e0a1c9c8f0f4a6c9406a6005f0bb087518fc7c7ff402ded2023cbb532ff"
   }
 }

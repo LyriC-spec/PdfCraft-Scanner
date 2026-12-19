@@ -5482,16 +5482,28 @@ index 0000000..17a82e7
 +}
 diff --git a/crates/scanner-update/src/package.rs b/crates/scanner-update/src/package.rs
 new file mode 100644
-index 0000000..ce2abb3
+index 0000000..9209397
 --- /dev/null
 +++ b/crates/scanner-update/src/package.rs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,179 @@
 +//! Build an allowlisted per-user NSIS package; private application state is never an input.
 +#![forbid(unsafe_code)]
 +#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 +use pdfcraft_scanner_update::{Manifest, parse_build};
 +use serde_json::json;
 +use std::path::{Path, PathBuf};
++
++const SOURCE_FILES: &[(&str, &str)] = &[
++    ("ATTRIBUTION.md", "ATTRIBUTION.md"),
++    ("LICENSE-APACHE", "LICENSE-APACHE"),
++    ("LICENSE-MIT", "LICENSE-MIT"),
++    ("assets/app-icon/LICENSE-document.txt", "LICENSE-document.txt"),
++    ("NOTICE", "NOTICE"),
++    ("assets/icons/LICENSE-lucide.txt", "licenses/LICENSE-lucide.txt"),
++    ("assets/fonts/OFL-DancingScript.txt", "licenses/OFL-DancingScript.txt"),
++    ("assets/fonts/OFL-Inter.txt", "licenses/OFL-Inter.txt"),
++    ("assets/fonts/OFL-JetBrainsMono.txt", "licenses/OFL-JetBrainsMono.txt"),
++];
 +
 +fn read(path: &Path) -> Result<String, String> {
 +    std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
@@ -5541,20 +5553,15 @@ index 0000000..ce2abb3
 +        copy(&binaries.join(name), &payload.join(name))?;
 +        names.push(name.into());
 +    }
-+    for name in ["ATTRIBUTION.md", "LICENSE-APACHE", "LICENSE-MIT", "LICENSE-document.txt", "NOTICE"] {
-+        copy(&source.join(name), &payload.join(name))?;
-+        names.push(name.into());
++    for (origin, destination) in SOURCE_FILES {
++        copy(&source.join(origin), &payload.join(destination))?;
++        names.push((*destination).into());
 +    }
 +    for name in
 +        ["ATTRIBUTION.txt", "text-detection.onnx", "text-recognition.onnx", "text-detection.onnx.LICENCE.txt", "text-recognition.onnx.LICENCE.txt"]
 +    {
 +        let relative = format!("models/{name}");
 +        copy(&source.join("assets/models").join(name), &payload.join(&relative))?;
-+        names.push(relative);
-+    }
-+    for name in ["LICENSE-lucide.txt", "OFL-DancingScript.txt", "OFL-Inter.txt", "OFL-JetBrainsMono.txt"] {
-+        let relative = format!("licenses/{name}");
-+        copy(&source.join(&relative), &payload.join(&relative))?;
 +        names.push(relative);
 +    }
 +    copy(&packaging.join("NSIS-NOTICES.txt"), &payload.join("NSIS-NOTICES.txt"))?;
@@ -5648,6 +5655,14 @@ index 0000000..ce2abb3
 +        assert_eq!(nsis_path(Path::new(r"\\?\D:\a\Scanner\dist\setup.exe")).unwrap(), "D:/a/Scanner/dist/setup.exe");
 +        assert!(nsis_path(Path::new("build/$INSTDIR/payload")).is_err());
 +        assert!(nsis_path(Path::new("build/\"/payload")).is_err());
++    }
++
++    #[test]
++    fn package_license_inputs_exist_in_the_pinned_source_checkout() {
++        let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
++        for (origin, _) in SOURCE_FILES {
++            assert!(std::fs::symlink_metadata(source.join(origin)).is_ok_and(|m| m.is_file()), "missing source input: {origin}");
++        }
 +    }
 +}
 diff --git a/crates/scanner-update/src/publish.rs b/crates/scanner-update/src/publish.rs

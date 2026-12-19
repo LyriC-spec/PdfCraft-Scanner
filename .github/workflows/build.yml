@@ -36,7 +36,8 @@ jobs:
           "CRAFT_I18N_DIR=$env:GITHUB_WORKSPACE\craft-i18n" >> $env:GITHUB_ENV
           'PDFCRAFT_REQUIRE_WINRES=1' >> $env:GITHUB_ENV
           'RUSTFLAGS=-C target-feature=+crt-static' >> $env:GITHUB_ENV
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        id: cache
         with:
           path: |
             ~/.cargo/registry
@@ -45,20 +46,30 @@ jobs:
             source/apps/pdfcraft-twain/target
           key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}
           restore-keys: scanner-windows-rust11001-
-      - name: Format and targeted scanner/update tests
+      - name: Format and package-input tests
         working-directory: source
         shell: pwsh
         run: |
           cargo fmt --all -- --check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test --release -p pdfcraft-scanner-update -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test --release -p pdfcraft-automation --test scanner_updates --test scanning -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test --release -p pdfcraft-ui-egui --test scan --test updates_scanner -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-scanner-update --bin scanner-package -j2
+          exit $LASTEXITCODE
+      - name: Scanner and update integration tests
+        working-directory: source
+        shell: pwsh
+        run: |
+          cargo test --release -p pdfcraft-scanner-update -p pdfcraft-automation -p pdfcraft-ui-egui --test releases --test scanner_updates --test scanning --test scan --test updates_scanner -j2
+          exit $LASTEXITCODE
+      - name: Late document-edit regression
+        working-directory: source
+        shell: pwsh
+        run: |
           cargo test --release -p pdfcraft-ui-egui --lib handoff_tests -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          exit $LASTEXITCODE
+      - name: TWAIN architecture tests
+        working-directory: source
+        shell: pwsh
+        run: |
           cargo test --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target x86_64-pc-windows-msvc -j2
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target i686-pc-windows-msvc -j2
@@ -80,6 +91,10 @@ jobs:
         shell: pwsh
         run: |
           cargo build --release -p pdfcraft -p pdfcraft-cli -p pdfcraft-scanner-updater -p pdfcraft-scanner-update --bins -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target x86_64-pc-windows-msvc -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target i686-pc-windows-msvc -j2
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo run --release -p xtask -j2 -- models
           exit $LASTEXITCODE
@@ -106,6 +121,16 @@ jobs:
             dist/*.json
             dist/*.sha256
             source/target/release/scanner-verify.exe
+      - name: Save reusable compiler outputs after failures too
+        if: always() && !cancelled() && steps.cache.outputs.cache-primary-key != '' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            source/target
+            source/apps/pdfcraft-twain/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
