@@ -65,6 +65,15 @@ jobs:
         env:
           APPROVED_VERSION: ${{ steps.plan.outputs.version }}
         run: ./scripts/test-install-update.ps1 -Version $env:APPROVED_VERSION
+      - name: Exercise upgrade from published Scanner 0.18.2.3
+        shell: pwsh
+        env:
+          APPROVED_VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          # The preceding test proved uninstall preserved its synthetic data. Keep that
+          # directory as evidence and give the real-predecessor test a fresh install path.
+          Move-Item "$env:LOCALAPPDATA/Programs/PdfCraftScanner" "$env:RUNNER_TEMP/scanner-synthetic-retained-data"
+          ./scripts/test-install-update.ps1 -Version $env:APPROVED_VERSION -FromPublishedPredecessor
   publish:
     needs: windows-acceptance
     runs-on: ubuntu-24.04
@@ -87,3 +96,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERIFIED_SHA256: ${{ needs.windows-acceptance.outputs.sha256 }}
+

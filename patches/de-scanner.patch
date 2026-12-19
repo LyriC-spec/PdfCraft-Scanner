@@ -1,20 +1,20 @@
 diff --git a/locales/de/pdfcraft.tsv b/locales/de/pdfcraft.tsv
-index 30a62f1..0f67412 100644
+index 0aeb4154db56628c088ea94f05fd838b95d769c7..b2887e3407fb76821f4859af90503eb0203792d8 100644
 --- a/locales/de/pdfcraft.tsv
 +++ b/locales/de/pdfcraft.tsv
-@@ -3983,3 +3983,40 @@ document scrollbar width	Wide	Breit
- 	…or paste the raw text here; # headings, - bullets	…oder Rohtext hier einfügen; # Überschriften, - Aufzählungen
- 	− Page {p}	− Seite {p}
- 	−LOC	−LOC
+@@ -3986,3 +3986,40 @@ document scrollbar width	Wide	Breit
+ 	This document's script is asking	Das Skript dieses Dokuments fragt
+ 	Document: {name}	Dokument: {name}
+ 	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Diese Anfrage stammt vom Dokument, nicht von PdfCraft. Geben Sie ein Passwort nur ein, wenn Sie diesem Dokument vertrauen.
 +	Show scanner settings dialog (TWAIN)	Einstellungsdialog des Scanners anzeigen (TWAIN)
 +	Append to current PDF	An aktuelle PDF anhängen
 +	Could not append scanned pages; the scans have been kept.	Die gescannten Seiten konnten nicht angehängt werden. Die Scans bleiben erhalten.
 +	The target PDF was closed; the scans have been kept.	Die Ziel-PDF wurde geschlossen. Die Scans bleiben erhalten.
 +	PdfCraft with TWAIN and WIA	PdfCraft mit TWAIN und WIA
++	Scanner edition based on the open-source PdfCraft project.	Scanner-Ausgabe auf Grundlage des Open-Source-Projekts PdfCraft.
 +	Local scanner build based on the open-source PdfCraft project.	Lokale Version mit Scannerfunktion auf Grundlage des Open-Source-Projekts PdfCraft.
 +	Local scanner build	Lokale Version mit Scannerfunktion
 +	For USB or network scanners, install the manufacturer's scanner driver. AirScan scanners can also be added by IP address.	Für USB- und Netzwerkscanner wird der Scannertreiber des Herstellers benötigt. AirScan-Geräte lassen sich auch über ihre IP-Adresse hinzufügen.
-+
 +	Text recognition models are missing.	Die Modelle für die Texterkennung fehlen.
 +	Text recognition currently uses the built-in English model.	Die Texterkennung verwendet derzeit das integrierte englische Modell.
 +	Scan more pages or create the PDF?	Weitere Seiten scannen oder PDF erstellen?

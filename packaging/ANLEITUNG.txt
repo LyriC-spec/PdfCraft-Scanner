@@ -1,8 +1,8 @@
 PdfCraft Scanner {version}
 
 Dieses Setup installiert die eigene Scanner-Ausgabe für dein Windows-Konto.
-Die Herstellergrundlage ist weiterhin 0.18.2; die vierte Versionszahl bezeichnet
-unsere Ausgabe. Hersteller-Version 0.23.2 ist noch nicht integriert.
+Die Herstellergrundlage ist 0.23.2; die vierte Versionszahl bezeichnet unsere
+Scanner-Ausgabe.
 
 Alle PdfCraft-Fenster und Scanvorgänge vor der Installation schließen.
 Danach über PdfCraft Scanner im Startmenü öffnen.
@@ -16,7 +16,8 @@ versucht er die gesicherten Programmdateien wiederherzustellen. Persönliche
 Einstellungen, Dokumente, Zertifikate und PdfCraftData werden nicht überschrieben.
 Nicht während der Installation ausschalten. Es besteht keine Stromausfallgarantie.
 
-Bei der Migration von einer älteren Scanner-Ausgabe zuerst diese Ausgabe installieren.
-Den alten privaten Updatekanal erst nach erfolgreicher Umstellung entfernen.
+Vorherige Programmdateien bleiben über das ältere GitHub-Release verfügbar.
+Ein Zurücksetzen kann neuere Einstellungen nicht in ein älteres Format umwandeln.
 Die Updatesignatur ist keine Windows-Authenticode-Herausgebersignatur.
+
 

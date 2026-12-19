@@ -6,7 +6,7 @@ Die erste öffentliche Ausgabe **0.18.2.3** ist verfügbar: **[Windows-x64-Setup
 
 Nach der Installation im Startmenü **PdfCraft Scanner** öffnen. Weitere freigegebene Scanner-Ausgaben erscheinen unter **Hilfe → Nach Updates suchen**. Ältere Ausgaben ohne eigenen Updater brauchen einmal dieses Setup.
 
-Geprüft sind 48 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und alle 39 Paketdateien. Ein separater Windows-Durchlauf prüfte Signatur, Installation, Warten auf das Programmende, Update, Neustart und datenbewahrende Deinstallation. Seine Vorgängerversion ist eine synthetische Revision; die Grenzen der physischen Scanner-Tests stehen unten.
+Für **0.18.2.3** bestanden 48 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und die Prüfung aller 39 Paketdateien. Ein separater Windows-Durchlauf prüfte Signatur, Installation, Warten auf das Programmende, Update, Neustart und datenbewahrende Deinstallation. Seine Vorgängerversion war eine synthetische Revision; die Grenzen der physischen Scanner-Tests stehen unten.
 
 ## Scanner-Funktionen
 
@@ -16,7 +16,9 @@ Geprüft sind 48 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und 
 - Papierstatus vor jedem automatischen Scan prüfen: belegter Einzug oder Flachbett bei leerem Einzug.
 - Fertige Seiten bei einem späteren Übertragungsfehler erhalten.
 
-Aktuelle Herstellergrundlage: **PdfCraft 0.18.2**. Eine Übernahme von **0.23.2** oder des heutigen Hauptzweigs ist noch nicht abgeschlossen. Physisch erprobt wurden WIA/TWAIN-Einzug, TWAIN-Duplex und TWAIN-Automatik bei leerem Einzug am Brother MFC-L2960DW LAN. WIA-Duplex, reale 64-Bit-TWAIN-Geräte und automatische Wahl eines gefüllten Einzugs sind nicht physisch qualifiziert. Der Brother-TWAIN-Treiber lieferte trotz A4-Anforderung etwa 204 × 291 mm.
+Der Kandidat **0.23.2.1** übernimmt den offiziellen Herstellerstand **PdfCraft 0.23.2** samt neuer Dialogoberfläche. Er wird erst nach abgeschlossenen Builds und Windows-Abnahme als stabiles Update angeboten; der heutige Hersteller-Hauptzweig wird nicht ungeprüft übernommen.
+
+Frühere physische Prüfungen am Brother MFC-L2960DW LAN betrafen WIA/TWAIN-Einzug, TWAIN-Duplex und TWAIN-Automatik bei leerem Einzug. Sie sind keine erneute Gerätequalifikation der 0.23.2-Portierung. WIA-Duplex, reale 64-Bit-TWAIN-Geräte und automatische Wahl eines gefüllten Einzugs sind nicht physisch qualifiziert. Der Brother-TWAIN-Treiber lieferte trotz A4-Anforderung etwa 204 × 291 mm.
 
 ## Quellcode und automatische Builds
 
@@ -35,3 +37,4 @@ Ein geprüfter Build wird durch sein außerhalb von GitHub signiertes Manifest f
 MIT OR Apache-2.0. Die Scanner-Integration baut auf PdfCraft PR #359 und dem MIT/Apache-lizenzierten Moroz-Froze/pdfcraft-Stand 8b5ff207723f7d33e2a5729e1699ef6953aaecf1 auf. Die Herkunft bleibt in den Quell-READMEs und Notices erhalten. ArtCraft-Markenbilder sind in unseren materialisierten modifizierten Builds entfernt. Es werden keine Adobe-Assets, privaten Scans, Anwendungsdaten oder Zugangsdaten veröffentlicht.
 
 Die lokale Zustimmung zur isolierten nativen TWAIN-Anbindung ist keine Behauptung einer Freigabe durch die Maintainer des Originalprojekts.
+

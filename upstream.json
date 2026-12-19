@@ -1,10 +1,10 @@
 {
   "repository": "storytold/pdfcraft",
-  "commit": "7faa4f35cefb0dea04137ec475bdc770945c22cd",
-  "version": "0.18.2",
-  "scanner_version": "0.18.2.3",
+  "commit": "1955e5635f37405e001a086eb00f06762d3296a7",
+  "version": "0.23.2",
+  "scanner_version": "0.23.2.1",
   "i18n_repository": "storytold/craft-i18n",
-  "i18n_commit": "575cfdef63227b14daf173b8cc87928bfdfa325e",
+  "i18n_commit": "866aff71dd63d8369eb100b9c432b5af1400c22a",
   "removed_brand_assets": [
     "docs/brand/artcraft-logo-white.png",
     "docs/brand/artcraft-logo-white.svg",
@@ -16,8 +16,8 @@
     "docs/brand/artcraft-mark.svg"
   ],
   "patches": {
-    "scanner.patch": "8132286ae0a87b2d6b690a6847d776371cab7d47803c47973eb6dda7b219af74",
-    "de-scanner.patch": "4d217e0a1c9c8f0f4a6c9406a6005f0bb087518fc7c7ff402ded2023cbb532ff"
+    "scanner.patch": "7495b94bbd0e0aa8bce5000f5d3d70b243f2e335b8a6a68ca43bff846fc09f72",
+    "de-scanner.patch": "083d8e340016f4060bb101b751470e280f1ad094ca69a48bfbc94e719b59a4c4"
   },
   "fonts_repository": "storytold/craft-fonts",
   "fonts_commit": "b076417b5880bd4154bd22f00695b1d28c6bea83"

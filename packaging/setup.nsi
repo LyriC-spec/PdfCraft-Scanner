@@ -17,7 +17,7 @@ VIAddVersionKey /LANG=1031 "FileVersion" "@VERSION@"
 VIAddVersionKey /LANG=1031 "LegalCopyright" "PdfCraft contributors; lokale Scanner-Erweiterung"
 Icon "@ICON@"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "Dieses Setup installiert PdfCraft 0.18.2 mit Scanner-Erweiterung für dein Windows-Benutzerkonto.$\r$\n$\r$\nDie Anwendung heißt im Startmenü PdfCraft Scanner. Signierte Scanner-Updates werden unter Hilfe > Nach Updates suchen angeboten.$\r$\n$\r$\nBitte schließe PdfCraft vor der Installation."
+!define MUI_WELCOMEPAGE_TEXT "Dieses Setup installiert PdfCraft 0.23.2 mit Scanner-Erweiterung für dein Windows-Benutzerkonto.$\r$\n$\r$\nDie Anwendung heißt im Startmenü PdfCraft Scanner. Signierte Scanner-Updates werden unter Hilfe > Nach Updates suchen angeboten.$\r$\n$\r$\nBitte schließe PdfCraft vor der Installation."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "payload/LICENSE-MIT"
 !insertmacro MUI_PAGE_COMPONENTS
@@ -163,3 +163,4 @@ Section "Uninstall"
     FileClose $0
   ; PdfCraftData, scans, unknown files and old installations are deliberately retained.
 SectionEnd
+

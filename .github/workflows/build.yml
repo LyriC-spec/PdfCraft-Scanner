@@ -24,6 +24,13 @@ jobs:
           persist-credentials: false
       - name: Materialize reviewed source
         run: python scripts/materialize.py
+      - name: Validate Windows acceptance script
+        shell: pwsh
+        run: |
+          $parseTokens = $null
+          $parseErrors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$env:GITHUB_WORKSPACE/scripts/test-install-update.ps1", [ref]$parseTokens, [ref]$parseErrors)
+          if ($parseErrors.Count) { $parseErrors | Format-List; exit 1 }
       - name: Prepare Rust and NSIS
         shell: pwsh
         run: |
@@ -60,6 +67,8 @@ jobs:
         working-directory: source
         shell: pwsh
         run: |
+          cargo test --release -p pdfcraft-scan --lib -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release -p pdfcraft-scanner-update -p pdfcraft-automation -p pdfcraft-ui-egui --test releases --test scanner_updates --test scanning --test scan --test updates_scanner -j2
           exit $LASTEXITCODE
       - name: Late document-edit regression
@@ -67,6 +76,12 @@ jobs:
         shell: pwsh
         run: |
           cargo test --release -p pdfcraft-ui-egui --lib handoff_tests -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-ui-egui --lib quit_preserves_collected_scans_as_an_unsaved_document -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-ui-egui --test it updates:: -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-ui-egui --test it legacy_settings:: -j2
           exit $LASTEXITCODE
       - name: TWAIN architecture tests
         working-directory: source
@@ -150,3 +165,4 @@ jobs:
           export CRAFT_FONTS_DIR="$GITHUB_WORKSPACE/craft-fonts"
           export CRAFT_FONTS_REQUIRED=1
           cargo check --manifest-path source/Cargo.toml -p pdfcraft-web --target wasm32-unknown-unknown -j2
+
