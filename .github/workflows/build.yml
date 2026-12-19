@@ -21,7 +21,7 @@ jobs:
     runs-on: windows-2022
     # A cold major-upstream build can spend over an hour compiling before tests.
     # Keep a finite budget for compilation, checks and packaging together.
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -57,8 +57,11 @@ jobs:
             ~/.cargo/git
             source/target
             source/apps/pdfcraft-twain/target
-          key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}
-          restore-keys: scanner-windows-rust11001-
+          key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}-complete
+          restore-keys: |
+            scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}-checked
+            scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}-core
+            scanner-windows-rust11001-
       - name: Format and package-input tests
         working-directory: source
         shell: pwsh
@@ -67,7 +70,18 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --release -p pdfcraft-scanner-update --bin scanner-package -j2
           exit $LASTEXITCODE
+      - name: Save core compiler outputs
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            source/target
+            source/apps/pdfcraft-twain/target
+          key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}-core
       - name: Scanner and update integration tests
+        timeout-minutes: 110
         working-directory: source
         shell: pwsh
         run: |
@@ -109,16 +123,37 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo run --release -p xtask -j2 -- parity
           exit $LASTEXITCODE
-      - name: Build application, helpers and OCR inputs
+      - name: Save checked compiler outputs
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            source/target
+            source/apps/pdfcraft-twain/target
+          key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}-checked
+      - name: Build desktop application, CLI and updater
+        timeout-minutes: 90
         working-directory: source
         shell: pwsh
         run: |
           cargo build --release -p pdfcraft -p pdfcraft-cli -p pdfcraft-scanner-updater -p pdfcraft-scanner-update --bins -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          exit $LASTEXITCODE
+      - name: Build both TWAIN helpers
+        timeout-minutes: 10
+        working-directory: source
+        shell: pwsh
+        run: |
           cargo build --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target x86_64-pc-windows-msvc -j2
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target i686-pc-windows-msvc -j2
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          exit $LASTEXITCODE
+      - name: Fetch and authenticate OCR models
+        timeout-minutes: 10
+        working-directory: source
+        shell: pwsh
+        run: |
           cargo run --release -p xtask -j2 -- models
           exit $LASTEXITCODE
       - name: Package and independently verify
