@@ -99,7 +99,7 @@ jobs:
         working-directory: source
         shell: pwsh
         run: |
-          cargo clippy --release -p pdfcraft-scanner-update -p pdfcraft-scanner-updater -p pdfcraft-ui-egui -p pdfcraft-automation --all-targets -j2 -- -D warnings
+          cargo clippy --release -p pdfcraft-scan -p pdfcraft-scanner-update -p pdfcraft-scanner-updater -p pdfcraft-ui-egui -p pdfcraft-automation -p pdfcraft-engine -p pdfcraft-create --all-targets -j2 -- -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo run --release -p xtask -j2 -- layers
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

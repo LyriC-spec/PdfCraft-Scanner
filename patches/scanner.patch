@@ -6668,10 +6668,10 @@ index 0000000000000000000000000000000000000000..6f623536dc9cbc09d164fe1538619d2e
 +    }
 +}
 diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
-index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58cfa41054 100644
+index 1a863319dc52783990d713d1295a77dd2c3ec698..fdc19c1358ee0cbda5315d2a42af5e334b234dba 100644
 --- a/crates/ui-egui/src/platform/updates.rs
 +++ b/crates/ui-egui/src/platform/updates.rs
-@@ -1,133 +1,371 @@
+@@ -1,133 +1,372 @@
 -//! Help ▸ Check for updates and the check at start, through `craft_update`: the flow itself is its
 -//! `Updater`; this module feeds it the app's unsaved-work facts and carries out what it asks for,
 -//! and shows the outcome of a check in `UpdateCheckDialog` on the app's `DialogHost`.
@@ -6933,7 +6933,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58
 +#[cfg(not(target_arch = "wasm32"))]
 +pub(crate) enum ScannerUpdateChoice {
 +    Check,
-+    Install(Verified),
++    Install(Box<Verified>),
 +}
 +
 +#[cfg(not(target_arch = "wasm32"))]
@@ -7009,7 +7009,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58
 +                            ui.label(reason);
 +                        }
 +                        if ui.add_enabled(self.blocked.is_none() && cfg!(windows), egui::Button::new(tl!("Update and restart"))).clicked() {
-+                            choice = Some(ScannerUpdateChoice::Install(release.as_ref().clone()));
++                            choice = Some(ScannerUpdateChoice::Install(release.clone()));
 +                        }
 +                        #[cfg(not(windows))]
 +                        ui.label(tl!("Installation is available in the Windows scanner edition."));
@@ -7055,7 +7055,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58
 +                    DialogResult::Ok(ScannerUpdateChoice::Check) => self.scanner_updates.requested = true,
 +                    DialogResult::Ok(ScannerUpdateChoice::Install(release)) => match self.scanner_install_gate() {
 +                        Ok(()) if cfg!(windows) => {
-+                            self.scanner_updates.downloading = Some(worker(ctx, move || staging::prepare(release)));
++                            self.scanner_updates.downloading = Some(worker(ctx, move || staging::prepare(*release)));
 +                            self.scanner_updates.status = Status::Busy;
 +                        }
 +                        Ok(()) => {
@@ -7119,7 +7119,8 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58
 +        assert!(sender.send(Ok(staging::Handoff { dir: job.path().to_path_buf(), child: None })).is_ok());
 +        app.scanner_updates.handing_off = Some(receiver);
 +        let mut asked_to_close = false;
-+        let output = ctx.run(Default::default(), |ctx| {
++        let output = ctx.run_ui(Default::default(), |ui| {
++            let ctx = ui.ctx();
 +            app.poll_scanner_updates(ctx);
 +            craft::ui::shell::embed::logic(ctx, || {
 +                asked_to_close = true;
@@ -7141,10 +7142,10 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58
  }
 diff --git a/crates/ui-egui/src/scan_ui.rs b/crates/ui-egui/src/scan_ui.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f22ad3a1f
+index 0000000000000000000000000000000000000000..5504cf933566fe64d5b058b4d9d9b9e46692f0a1
 --- /dev/null
 +++ b/crates/ui-egui/src/scan_ui.rs
-@@ -0,0 +1,655 @@
+@@ -0,0 +1,632 @@
 +//! File ▸ Create ▸ PDF from Scanner (issue #312): choose a scanner and a preset, scan one or
 +//! more pages in the background, and open them as a new, unsaved PDF (optionally searchable).
 +//!
@@ -7158,9 +7159,12 @@ index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f
 +use egui::{Align, Layout};
 +use pdfcraft_engine::scan::{self, ColorMode, Paper, Preset, ScanError, ScanSettings, ScannedPage, Scanner, Source};
 +
-+use craft::ui::contract::Bind;
++use craft::behavior::Value;
++use craft::ui::choice::Checkbox;
++use craft::ui::contract::{Bind, Entry, Props as _, Show as _};
 +use craft::ui::dialog::{DialogId, DialogResult, DialogStack, StackDialog, dialog_id};
 +use craft::ui::patterns::form_dialogs::FormDialog;
++use craft::ui::pickers::Select;
 +
 +use crate::PdfCraftApp;
 +
@@ -7282,21 +7286,14 @@ index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f
 +    pub close: bool,
 +}
 +
-+fn combo<T: PartialEq + Copy>(ui: &mut egui::Ui, id: &str, enabled: bool, value: &mut T, choices: &[(T, String)], label: &str) {
-+    let label = ui.label(label);
-+    let shown = choices.iter().find(|c| c.0 == *value).map_or(String::new(), |c| c.1.clone());
-+    ui.add_enabled_ui(enabled, |ui| {
-+        egui::ComboBox::from_id_salt(id)
-+            .selected_text(shown)
-+            .width(260.0)
-+            .show_ui(ui, |ui| {
-+                for (v, label) in choices {
-+                    ui.selectable_value(value, *v, label);
-+                }
-+            })
-+            .response
-+            .labelled_by(label.id);
-+    });
++fn combo<T: Value + Copy>(ui: &mut egui::Ui, id: &str, enabled: bool, value: &mut T, choices: &[(T, String)], label: &str) {
++    ui.label(label);
++    let entries: Vec<_> = choices.iter().map(|(value, label)| Entry::new(*value, label.clone())).collect();
++    Select::new(label.to_owned(), Bind::bound(value), &entries).id_salt(id).enabled(enabled).show(ui);
++}
++
++fn check(ui: &mut egui::Ui, label: &str, value: &mut bool, enabled: bool) -> bool {
++    Checkbox::new(Bind::bound(value)).label(label.to_owned()).enabled(enabled).show(ui).events.committed().is_some()
 +}
 +
 +fn scanner_display_name(scanner: &Scanner) -> String {
@@ -7318,24 +7315,18 @@ index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f
 +    );
 +    ui.add_space(8.0);
 +    egui::Grid::new("scan-settings").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-+        let scanner_label = ui.label(tl!("Scanner"));
++        ui.label(tl!("Scanner"));
 +        ui.horizontal(|ui| {
 +            let shown = s.selected.as_ref().and_then(|id| s.scanners.iter().find(|x| &x.id == id)).map_or_else(
 +                || if s.is_searching() { tl!("Searching…").to_string() } else { tl!("No scanner found").to_string() },
 +                scanner_display_name,
 +            );
-+            ui.add_enabled_ui(!busy && !started, |ui| {
-+                egui::ComboBox::from_id_salt("scan-device")
-+                    .selected_text(shown)
-+                    .width(340.0)
-+                    .show_ui(ui, |ui| {
-+                        for x in &s.scanners {
-+                            ui.selectable_value(&mut s.selected, Some(x.id.clone()), scanner_display_name(x));
-+                        }
-+                    })
-+                    .response
-+                    .labelled_by(scanner_label.id);
-+            });
++            let entries: Vec<_> = s.scanners.iter().map(|scanner| Entry::new(Some(scanner.id.clone()), scanner_display_name(scanner))).collect();
++            Select::new(tl!("Scanner"), Bind::bound(&mut s.selected), &entries)
++                .id_salt("scan-device")
++                .placeholder(shown)
++                .enabled(!busy && !started)
++                .show(ui);
 +            if ui.add_enabled(!busy && !started && !s.is_searching(), egui::Button::new(tl!("Refresh"))).clicked() {
 +                act.search = true;
 +            }
@@ -7357,22 +7348,11 @@ index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f
 +        });
 +        ui.end_row();
 +        let open = !busy && !started;
-+        let preset_label = ui.label(tl!("Preset"));
++        ui.label(tl!("Preset"));
 +        let mut preset = Preset::matching(&s.settings);
 +        let before = preset;
-+        ui.add_enabled_ui(open, |ui| {
-+            let shown = preset.map_or_else(|| tl!("Custom").to_string(), |p| tl!(p.label()).to_string());
-+            egui::ComboBox::from_id_salt("scan-preset")
-+                .selected_text(shown)
-+                .width(260.0)
-+                .show_ui(ui, |ui| {
-+                    for p in Preset::ALL {
-+                        ui.selectable_value(&mut preset, Some(p), tl!(p.label()));
-+                    }
-+                })
-+                .response
-+                .labelled_by(preset_label.id);
-+        });
++        let presets: Vec<_> = Preset::ALL.iter().map(|preset| Entry::new(Some(*preset), tl!(preset.label()).to_owned())).collect();
++        Select::new(tl!("Preset"), Bind::bound(&mut preset), &presets).id_salt("scan-preset").placeholder(tl!("Custom")).enabled(open).show(ui);
 +        if preset != before
 +            && let Some(p) = preset
 +        {
@@ -7408,16 +7388,14 @@ index 0000000000000000000000000000000000000000..13bd60c11b4d0891eeef0e65dbc4260f
 +    }
 +    ui.add_space(8.0);
 +    let mut append = s.append_to.is_some();
-+    if ui
-+        .add_enabled(!busy && !started && (append_candidate.is_some() || append), egui::Checkbox::new(&mut append, tl!("Append to current PDF")))
-+        .changed()
-+    {
++    let can_append = !busy && !started && (append_candidate.is_some() || append);
++    if check(ui, tl!("Append to current PDF"), &mut append, can_append) {
 +        s.append_to = if append { append_candidate } else { None };
 +    }
-+    ui.add_enabled(!busy, egui::Checkbox::new(&mut s.prompt_more, tl!("Ask to scan more pages")));
++    check(ui, tl!("Ask to scan more pages"), &mut s.prompt_more, !busy);
 +    let twain_selected = s.selected.as_ref().is_some_and(|id| id.starts_with("twain:"));
-+    ui.add_enabled(!busy && twain_selected, egui::Checkbox::new(&mut s.settings.show_driver_ui, tl!("Show scanner settings dialog (TWAIN)")));
-+    ui.add_enabled(!busy && ocr_available, egui::Checkbox::new(&mut s.ocr, tl!("Make searchable (recognize text)")));
++    check(ui, tl!("Show scanner settings dialog (TWAIN)"), &mut s.settings.show_driver_ui, !busy && twain_selected);
++    check(ui, tl!("Make searchable (recognize text)"), &mut s.ocr, !busy && ocr_available);
 +    if ocr_available {
 +        ui.label(
 +            egui::RichText::new(tl!("Text recognition currently uses the built-in English model.")).small().color(ui.visuals().weak_text_color()),
@@ -7861,10 +7839,10 @@ index 8d821fdb37fd732bd43df0338456e649d529ba0c..02efd84dc29f0e4dc6785039c7cc1d62
      assert!(!crate::control::new_app().community_card_closed);
 diff --git a/crates/ui-egui/tests/scan.rs b/crates/ui-egui/tests/scan.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8450e6198caed97b24580d01238b2523187bf237
+index 0000000000000000000000000000000000000000..17b32fe27f8c3f25ac56424420ecb40d64765b60
 --- /dev/null
 +++ b/crates/ui-egui/tests/scan.rs
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,224 @@
 +//! File ▸ Create ▸ PDF from Scanner in the real shell, against a fake network scanner.
 +
 +use egui_kittest::{Harness, kittest::Queryable};
@@ -7895,11 +7873,18 @@ index 0000000000000000000000000000000000000000..8450e6198caed97b24580d01238b2523
 +    h
 +}
 +
++fn choose(h: &mut Harness<'static, PdfCraftApp>, field: &str, value: &str) {
++    h.get_by_role_and_label(egui::accesskit::Role::ComboBox, field).click();
++    h.run_steps(2);
++    h.get_by_role_and_label(egui::accesskit::Role::ListBoxOption, value).click();
++    h.run_steps(2);
++}
++
 +#[test]
 +fn scan_dialog_scans_a_page_into_a_new_pdf() {
 +    let fake = FakeEscl::start(0).unwrap();
 +    let mut h = harness(&fake);
-+    h.get_by_label("Create PDF from Scanner");
++    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Create PDF from Scanner");
 +    if let Ok(path) = std::env::var("PDFCRAFT_SCAN_SHOT") {
 +        h.render().unwrap().save(&path).unwrap();
 +        std::fs::write(format!("{path}.a11y.txt"), format!("{h:#?}")).unwrap();
@@ -7945,11 +7930,9 @@ index 0000000000000000000000000000000000000000..8450e6198caed97b24580d01238b2523
 +    for (source, sides) in [(Source::Feeder, 1), (Source::FeederDuplex, 2)] {
 +        let fake = FakeEscl::start(2).unwrap();
 +        let mut h = harness(&fake);
-+        let mut scan = h.state().scan_ui.as_ref().unwrap().lock().unwrap();
-+        let settings = &mut scan.settings;
-+        settings.source = source;
-+        settings.dpi = 300;
-+        drop(scan);
++        choose(&mut h, "Resolution", "300 dpi");
++        let label = if source == Source::FeederDuplex { "Document feeder (both sides)" } else { "Document feeder" };
++        choose(&mut h, "Source", label);
 +        h.run_steps(2);
 +        h.get_by_label("Ask to scan more pages").click();
 +        h.run_steps(2);
@@ -8122,7 +8105,7 @@ index 0000000000000000000000000000000000000000..d5eebd9630022d468c5ad2a9ca38b0f0
 +}
 diff --git a/crates/ui-egui/tests/updates_scanner.rs b/crates/ui-egui/tests/updates_scanner.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e07b9e2b68dae254169f2033ce4964be12a1a690
+index 0000000000000000000000000000000000000000..29e0ca29e319a31515b9e1acb824edcc9c8e30cc
 --- /dev/null
 +++ b/crates/ui-egui/tests/updates_scanner.rs
 @@ -0,0 +1,176 @@
@@ -8289,7 +8272,7 @@ index 0000000000000000000000000000000000000000..e07b9e2b68dae254169f2033ce4964be
 +    let mut h = harness(Ok(Some("v99.0.0")));
 +    {
 +        let ctx = h.ctx.clone();
-+        assert!(h.state_mut().run_command(&ctx, "create.blank"));
++        assert!(h.state_mut().execute(&ctx, "create.blank"));
 +    }
 +    h.run_steps(3);
 +    {
