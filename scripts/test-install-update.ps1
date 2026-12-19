@@ -31,14 +31,14 @@ try {
     $helper = Start-Process "$job/helper.exe" -ArgumentList '--install' -PassThru -RedirectStandardError "$job/helper-error.txt" -RedirectStandardOutput "$job/helper-output.txt"
     $deadline = (Get-Date).AddSeconds(25)
     while (!(Test-Path "$job/ready") -and (Get-Date) -lt $deadline) {
-        if ($helper.HasExited) { Write-HelperDiagnostics; throw "Helper exited before readiness: $($helper.ExitCode)" }
+        if ($helper.HasExited) { throw "Helper exited before readiness: $($helper.ExitCode)" }
         Start-Sleep -Milliseconds 100
     }
-    if (!(Test-Path "$job/ready")) { Write-HelperDiagnostics; throw 'Helper readiness timeout' }
+    if (!(Test-Path "$job/ready")) { throw 'Helper readiness timeout' }
     if ((Get-Content "$installed/scanner-build.txt" -Raw).Trim() -ne '0.18.2.2') { throw 'Installer ran before the parent exited' }
     Stop-Process -Id $parent.Id -Force
-    if (!$helper.WaitForExit(180000)) { Write-HelperDiagnostics; throw 'Installer handoff timed out' }
-    if ($helper.ExitCode -ne 0) { Write-HelperDiagnostics; throw "Update helper failed: $($helper.ExitCode)" }
+    if (!$helper.WaitForExit(180000)) { throw 'Installer handoff timed out' }
+    if ($helper.ExitCode -ne 0) { throw "Update helper failed: $($helper.ExitCode)" }
     if ((Get-Content "$installed/scanner-build.txt" -Raw).Trim() -ne $Version) { throw 'Update did not install the approved version' }
     if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PdfCraftScanner').DisplayVersion -ne $Version) { throw 'Uninstall version mismatch' }
     if ((Get-Content $sentinel -Raw) -ne 'synthetic data must survive') { throw 'Application data was changed' }
@@ -52,6 +52,9 @@ try {
     if ($uninstall.ExitCode -ne 0 -or (Test-Path "$installed/pdfcraft.exe")) { throw 'Uninstallation failed' }
     if ((Get-Content $sentinel -Raw) -ne 'synthetic data must survive') { throw 'Uninstallation removed application data' }
     Write-Output 'Windows installer, authenticated helper wait/setup/restart, version checks and data-preserving uninstall passed.'
+} catch {
+    Write-HelperDiagnostics
+    throw
 } finally {
     if ($parent -and !$parent.HasExited) { Stop-Process -Id $parent.Id -Force -ErrorAction SilentlyContinue }
     if ($helper -and !$helper.HasExited) { Stop-Process -Id $helper.Id -Force -ErrorAction SilentlyContinue }
