@@ -6668,7 +6668,7 @@ index 0000000000000000000000000000000000000000..6f623536dc9cbc09d164fe1538619d2e
 +    }
 +}
 diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
-index 1a863319dc52783990d713d1295a77dd2c3ec698..fadb1b1c17afca92453a8cc067860c69569192a4 100644
+index 1a863319dc52783990d713d1295a77dd2c3ec698..da4639c5d9e6d9a5553d3a708e54eb58cfa41054 100644
 --- a/crates/ui-egui/src/platform/updates.rs
 +++ b/crates/ui-egui/src/platform/updates.rs
 @@ -1,133 +1,371 @@
@@ -6856,7 +6856,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..fadb1b1c17afca92453a8cc067860c69
 +            let startup = updates.startup_check && self.update_check_at_start && !std::mem::replace(&mut updates.startup_done, true);
 +            if (requested || startup) && updates.checking.is_none() && !matches!(updates.status, Status::Busy) {
 +                let source = updates.source.clone();
-+                updates.checking = Some(worker(&ctx, move || source()));
++                updates.checking = Some(worker(ctx, move || source()));
 +                updates.status = Status::Checking;
              }
 -            // `None`, and any later action this app doesn't know: nothing to do this frame.
@@ -6882,7 +6882,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..fadb1b1c17afca92453a8cc067860c69
 +            if let Some(result) = poll(&mut self.scanner_updates.downloading) {
 +                match result {
 +                    Ok(prepared) => match self.scanner_install_gate() {
-+                        Ok(()) => self.scanner_updates.handing_off = Some(worker(&ctx, move || staging::handoff(prepared))),
++                        Ok(()) => self.scanner_updates.handing_off = Some(worker(ctx, move || staging::handoff(prepared))),
 +                        Err(error) => self.scanner_updates.status = Status::Failed(error),
 +                    },
 +                    Err(error) => self.scanner_updates.status = Status::Failed(error),
@@ -7840,6 +7840,25 @@ index ec33e8518c79c63133ca747c54b78221cf762714..5d121dc313965b739020da29ce145725
      "a11y.report",
      "ocr.recognize_batch",
      "form.merge_data",
+diff --git a/crates/ui-egui/tests/it/links.rs b/crates/ui-egui/tests/it/links.rs
+index 8d821fdb37fd732bd43df0338456e649d529ba0c..02efd84dc29f0e4dc6785039c7cc1d629b7243bd 100644
+--- a/crates/ui-egui/tests/it/links.rs
++++ b/crates/ui-egui/tests/it/links.rs
+@@ -22,11 +22,11 @@ fn harness(setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, P
+ #[test]
+ fn home_community_card_closes_for_this_run() {
+     let mut h = harness(|_| {});
+-    h.get_by_role_and_label(egui::accesskit::Role::Group, "Join the ArtCraft community");
+-    h.get_by_role_and_label(egui::accesskit::Role::Group, "Join the ArtCraft community").get_by_label("Close").click();
++    h.get_by_role_and_label(egui::accesskit::Role::Group, "PdfCraft with TWAIN and WIA");
++    h.get_by_role_and_label(egui::accesskit::Role::Group, "PdfCraft with TWAIN and WIA").get_by_label("Close").click();
+     h.run_steps(2);
+     assert!(h.state().community_card_closed);
+-    assert!(h.query_by_label("Join the ArtCraft community").is_none());
++    assert!(h.query_by_label("PdfCraft with TWAIN and WIA").is_none());
+     assert!(h.query_by_label("Join our Discord").is_none());
+     // Not remembered: a fresh app shows the card again.
+     assert!(!crate::control::new_app().community_card_closed);
 diff --git a/crates/ui-egui/tests/scan.rs b/crates/ui-egui/tests/scan.rs
 new file mode 100644
 index 0000000000000000000000000000000000000000..8450e6198caed97b24580d01238b2523187bf237
@@ -8103,7 +8122,7 @@ index 0000000000000000000000000000000000000000..d5eebd9630022d468c5ad2a9ca38b0f0
 +}
 diff --git a/crates/ui-egui/tests/updates_scanner.rs b/crates/ui-egui/tests/updates_scanner.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..528a21a2b9f3ffac1d973bb03d40a608169c532e
+index 0000000000000000000000000000000000000000..e07b9e2b68dae254169f2033ce4964be12a1a690
 --- /dev/null
 +++ b/crates/ui-egui/tests/updates_scanner.rs
 @@ -0,0 +1,176 @@
@@ -8224,7 +8243,7 @@ index 0000000000000000000000000000000000000000..528a21a2b9f3ffac1d973bb03d40a608
 +        let mut app = scanner_support::app();
 +        app.set_option(&cc.egui_ctx, "language", "en").unwrap();
 +        // Settings from a build that had the startup option are ignored.
-+        pdfcraft_ui_egui::settings::import_json(&mut app, &cc.egui_ctx, r#"{"check_updates_at_start": true}"#).unwrap();
++        app.apply_settings(&pdfcraft_ui_egui::settings::import_json(r#"{"check_updates_at_start": true}"#).0);
 +        let counted = counted.clone();
 +        app.set_scanner_update_source(Arc::new(move || {
 +            counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
