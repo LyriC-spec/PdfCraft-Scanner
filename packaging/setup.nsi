@@ -141,6 +141,7 @@ Section "Uninstall"
     Abort
   ; Nonempty resource directories may contain user additions. Leave those alone.
   RMDir "$INSTDIR\models"
+  RMDir "$INSTDIR\licenses\craft-fonts"
   RMDir "$INSTDIR\licenses"
   DeleteRegKey HKCU "Software\Classes\${PROGID}"
   DeleteRegValue HKCU "Software\Classes\.pdf\OpenWithProgids" "${PROGID}"

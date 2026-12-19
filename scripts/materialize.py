@@ -13,7 +13,7 @@ def command(*args, cwd=None):
     subprocess.run(args,cwd=cwd,check=True)
 
 def checkout(repository, commit, directory):
-    if repository not in ('storytold/pdfcraft','storytold/craft-i18n') or not re.fullmatch('[0-9a-f]{40}',commit):
+    if repository not in ('storytold/pdfcraft','storytold/craft-i18n','storytold/craft-fonts') or not re.fullmatch('[0-9a-f]{40}',commit):
         raise SystemExit('Build input is not an immutable approved upstream commit')
     if directory.exists():
         raise SystemExit(f'Refusing to overwrite an existing checkout: {directory}')
@@ -29,6 +29,19 @@ source=root/'source'
 i18n=root/'craft-i18n'
 checkout(config['repository'],config['commit'],source)
 checkout(config['i18n_repository'],config['i18n_commit'],i18n)
+fonts=root/'craft-fonts'
+checkout(config['fonts_repository'],config['fonts_commit'],fonts)
+for manifest in ['fonts/manifest.txt','fonts/simplified-chinese-manifest.txt']:
+    for line in (fonts/manifest).read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith('#'): continue
+        fields=[field.strip() for field in line.split(' | ')]
+        if len(fields)!=8 or fields[4]!='OFL-1.1': raise SystemExit('Unexpected font manifest entry')
+        for relative in [fields[2],fields[5]]:
+            path=Path(relative)
+            if path.is_absolute() or '..' in path.parts or path.parts[0]!='fonts': raise SystemExit('Unexpected font path')
+            if not (fonts/path).is_file() or (fonts/path).is_symlink(): raise SystemExit('Missing font input')
+        if hashlib.sha256((fonts/fields[2]).read_bytes()).hexdigest()!=fields[6]: raise SystemExit('Font checksum mismatch')
+        if 'SIL OPEN FONT LICENSE Version 1.1' not in (fonts/fields[5]).read_text(): raise SystemExit('Missing font licence')
 for name,directory in [('scanner.patch',source),('de-scanner.patch',i18n)]:
     patch=root/'patches'/name
     expected=config['patches'][name]

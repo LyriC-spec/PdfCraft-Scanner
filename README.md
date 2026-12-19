@@ -16,7 +16,7 @@ Aktuelle Herstellergrundlage: **PdfCraft 0.18.2**. Eine Übernahme von **0.23.2*
 
 ## Quellcode und automatische Builds
 
-upstream.json nennt unveränderliche Hersteller- und Übersetzungsstände. python scripts/materialize.py holt diese Stände, prüft die Patch-Prüfsummen und wendet die veröffentlichten Quelländerungen aus patches/ an. Damit sind die lokalen Änderungen überprüfbar; Herstellerquellen und große Binärdateien werden nicht als zweite Kopie gespeichert.
+upstream.json nennt unveränderliche Hersteller-, Übersetzungs- und Schriftartenstände. python scripts/materialize.py holt diese Stände, prüft die Patch-Prüfsummen und wendet die veröffentlichten Quelländerungen aus patches/ an. Damit sind die lokalen Änderungen überprüfbar; Herstellerquellen und große Binärdateien werden nicht als zweite Kopie gespeichert.
 
 GitHub Actions baut und testet Windows-App, CLI und beide TWAIN-Helfer. Das Setup wird unabhängig entpackt und jede Paketdatei geprüft. Builds werden zunächst als sieben Tage verfügbare Arbeitsartefakte abgelegt. Neue offizielle Herstellerversionen werden täglich erkannt und als Integrationsaufgabe gemeldet; sie werden nicht ungeprüft übernommen.
 

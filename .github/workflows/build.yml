@@ -34,6 +34,8 @@ jobs:
           'C:\Program Files\NSIS' >> $env:GITHUB_PATH
           'C:\Program Files\7-Zip' >> $env:GITHUB_PATH
           "CRAFT_I18N_DIR=$env:GITHUB_WORKSPACE\craft-i18n" >> $env:GITHUB_ENV
+          "CRAFT_FONTS_DIR=$env:GITHUB_WORKSPACE\craft-fonts" >> $env:GITHUB_ENV
+          'CRAFT_FONTS_REQUIRED=1' >> $env:GITHUB_ENV
           'PDFCRAFT_REQUIRE_WINRES=1' >> $env:GITHUB_ENV
           'RUSTFLAGS=-C target-feature=+crt-static' >> $env:GITHUB_ENV
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -145,4 +147,6 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.100.1
           export CRAFT_I18N_DIR="$GITHUB_WORKSPACE/craft-i18n"
+          export CRAFT_FONTS_DIR="$GITHUB_WORKSPACE/craft-fonts"
+          export CRAFT_FONTS_REQUIRED=1
           cargo check --manifest-path source/Cargo.toml -p pdfcraft-web --target wasm32-unknown-unknown -j2

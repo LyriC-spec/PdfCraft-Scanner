@@ -5482,10 +5482,10 @@ index 0000000..17a82e7
 +}
 diff --git a/crates/scanner-update/src/package.rs b/crates/scanner-update/src/package.rs
 new file mode 100644
-index 0000000..9209397
+index 0000000..ff64fc9
 --- /dev/null
 +++ b/crates/scanner-update/src/package.rs
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,186 @@
 +//! Build an allowlisted per-user NSIS package; private application state is never an input.
 +#![forbid(unsafe_code)]
 +#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -5556,6 +5556,13 @@ index 0000000..9209397
 +    for (origin, destination) in SOURCE_FILES {
 +        copy(&source.join(origin), &payload.join(destination))?;
 +        names.push((*destination).into());
++    }
++    let fonts = PathBuf::from(std::env::var_os("CRAFT_FONTS_DIR").ok_or("CRAFT_FONTS_DIR is required for release font notices")?);
++    for relative in pdfcraft_scanner_update::staging::FONT_NOTICES {
++        let origin = if *relative == "ATTRIBUTION.md" { fonts.join(relative) } else { fonts.join("fonts").join(relative) };
++        let destination = format!("licenses/craft-fonts/{}", relative.replace('/', "-"));
++        copy(&origin, &payload.join(&destination))?;
++        names.push(destination);
 +    }
 +    for name in
 +        ["ATTRIBUTION.txt", "text-detection.onnx", "text-recognition.onnx", "text-detection.onnx.LICENCE.txt", "text-recognition.onnx.LICENCE.txt"]
@@ -5709,10 +5716,10 @@ index 0000000..88ac64c
 +}
 diff --git a/crates/scanner-update/src/staging.rs b/crates/scanner-update/src/staging.rs
 new file mode 100644
-index 0000000..cfc1721
+index 0000000..acfb306
 --- /dev/null
 +++ b/crates/scanner-update/src/staging.rs
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,227 @@
 +//! Private download jobs and a separate installer handoff; the app never overwrites itself.
 +use crate::{Verified, parse_build};
 +use serde::{Deserialize, Serialize};
@@ -5721,6 +5728,24 @@ index 0000000..cfc1721
 +
 +pub const OWNER: &str = "PdfCraft-Scanner-local-v1";
 +pub const BOOTSTRAP_VERSION: &str = "0.18.2.3";
++
++/// License inputs from the pinned craft-fonts checkout; fonts themselves are embedded at build time.
++pub const FONT_NOTICES: &[&str] = &[
++    "ATTRIBUTION.md",
++    "biz-ud-mincho/OFL.txt",
++    "biz-ud-pgothic/OFL.txt",
++    "lxgw-wenkai-lite/OFL.txt",
++    "nanum-gothic/OFL.txt",
++    "noto-sans-arabic/OFL.txt",
++    "noto-sans-cjk-sc/OFL.txt",
++    "noto-sans-devanagari/OFL.txt",
++    "noto-sans-georgian/OFL.txt",
++    "noto-sans-hebrew/OFL.txt",
++    "noto-sans-symbols/OFL.txt",
++    "noto-sans-symbols-2/OFL.txt",
++    "noto-sans-thai/OFL.txt",
++    "shippori-mincho/OFL.txt",
++];
 +
 +/// Only package-owned files are backed up; private settings, recovery and certificates never are.
 +pub const PROGRAM_FILES: &[&str] = &[
@@ -5755,8 +5780,9 @@ index 0000000..cfc1721
 +pub fn snapshot_files(installed: &Path, backup: &Path) -> Result<(), String> {
 +    std::fs::create_dir(backup).map_err(|e| e.to_string())?;
 +    let mut total = 0_u64;
-+    for relative in PROGRAM_FILES {
-+        let source = installed.join(relative);
++    let notices = FONT_NOTICES.iter().map(|name| format!("licenses/craft-fonts/{}", name.replace('/', "-")));
++    for relative in PROGRAM_FILES.iter().copied().map(String::from).chain(notices) {
++        let source = installed.join(&relative);
 +        let metadata = match std::fs::symlink_metadata(&source) {
 +            Ok(metadata) => metadata,
 +            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
@@ -5769,7 +5795,7 @@ index 0000000..cfc1721
 +        if total > crate::MAX_PACKAGE {
 +            return Err("Programmsicherung zu groß".into());
 +        }
-+        let destination = backup.join(relative);
++        let destination = backup.join(&relative);
 +        if let Some(parent) = destination.parent() {
 +            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
 +        }
@@ -5779,12 +5805,13 @@ index 0000000..cfc1721
 +}
 +
 +pub fn restore_files(backup: &Path, installed: &Path) -> Result<(), String> {
-+    for relative in PROGRAM_FILES {
-+        let source = backup.join(relative);
++    let notices = FONT_NOTICES.iter().map(|name| format!("licenses/craft-fonts/{}", name.replace('/', "-")));
++    for relative in PROGRAM_FILES.iter().copied().map(String::from).chain(notices) {
++        let source = backup.join(&relative);
 +        if !source.is_file() {
 +            continue;
 +        }
-+        let destination = installed.join(relative);
++        let destination = installed.join(&relative);
 +        if std::fs::symlink_metadata(&destination).is_ok_and(|m| m.file_type().is_symlink()) {
 +            return Err("Eine Rücksicherung auf eine verknüpfte Datei wird verweigert".into());
 +        }
@@ -5998,10 +6025,10 @@ index 0000000..975a9b5
 +}
 diff --git a/crates/scanner-update/tests/releases.rs b/crates/scanner-update/tests/releases.rs
 new file mode 100644
-index 0000000..4f89b1e
+index 0000000..3551ba3
 --- /dev/null
 +++ b/crates/scanner-update/tests/releases.rs
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,165 @@
 +use base64::{Engine as _, engine::general_purpose::STANDARD};
 +use ed25519_dalek::{Signer, SigningKey};
 +use pdfcraft_scanner_update::{Envelope, Manifest, install_allowed, newer, parse_build, verify, verify_file};
@@ -6131,15 +6158,20 @@ index 0000000..4f89b1e
 +    std::fs::create_dir_all(installed.join("PdfCraftData/Recovery")).unwrap();
 +    std::fs::write(installed.join("pdfcraft.exe"), b"old app").unwrap();
 +    std::fs::write(installed.join("scanner-build.txt"), b"0.18.2.2").unwrap();
++    std::fs::create_dir_all(installed.join("licenses/craft-fonts")).unwrap();
++    let notice = "licenses/craft-fonts/biz-ud-pgothic-OFL.txt";
++    std::fs::write(installed.join(notice), b"old licence").unwrap();
 +    std::fs::write(installed.join("PdfCraftData/Recovery/private.pdf"), b"private work").unwrap();
 +    let backup = root.path().join("rollback");
 +    staging::snapshot_files(&installed, &backup).unwrap();
 +    assert!(!backup.join("PdfCraftData").exists());
 +    std::fs::write(installed.join("pdfcraft.exe"), b"incomplete replacement").unwrap();
 +    std::fs::write(installed.join("scanner-build.txt"), b"0.18.2.3").unwrap();
++    std::fs::write(installed.join(notice), b"replacement licence").unwrap();
 +    staging::restore_files(&backup, &installed).unwrap();
 +    assert_eq!(std::fs::read(installed.join("pdfcraft.exe")).unwrap(), b"old app");
 +    assert_eq!(staging::installed_version(&installed).unwrap(), "0.18.2.2");
++    assert_eq!(std::fs::read(installed.join(notice)).unwrap(), b"old licence");
 +    assert_eq!(std::fs::read(installed.join("PdfCraftData/Recovery/private.pdf")).unwrap(), b"private work");
 +}
 +
