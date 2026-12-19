@@ -7840,7 +7840,7 @@ index 8d821fdb37fd732bd43df0338456e649d529ba0c..02efd84dc29f0e4dc6785039c7cc1d62
      assert!(!crate::control::new_app().community_card_closed);
 diff --git a/crates/ui-egui/tests/scan.rs b/crates/ui-egui/tests/scan.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..17b32fe27f8c3f25ac56424420ecb40d64765b60
+index 0000000000000000000000000000000000000000..f68c35751f7ed5e935fc8e08c361229d14d9ff0f
 --- /dev/null
 +++ b/crates/ui-egui/tests/scan.rs
 @@ -0,0 +1,224 @@
@@ -7888,7 +7888,7 @@ index 0000000000000000000000000000000000000000..17b32fe27f8c3f25ac56424420ecb40d
 +    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Create PDF from Scanner");
 +    if let Ok(path) = std::env::var("PDFCRAFT_SCAN_SHOT") {
 +        h.render().unwrap().save(&path).unwrap();
-+        std::fs::write(format!("{path}.a11y.txt"), format!("{h:#?}")).unwrap();
++        std::fs::write(format!("{path}.a11y.txt"), format!("{:#?}", h.root())).unwrap();
 +    }
 +    h.get_by_label("Scan").click();
 +    h.run_steps(4);

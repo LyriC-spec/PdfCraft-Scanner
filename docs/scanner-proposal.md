@@ -1,12 +1,21 @@
 # Scanner integration proposal for upstream
 
-Prepared as a possible follow-up to [PdfCraft issue #7366](https://github.com/storytold/pdfcraft/issues/7366). This text has not been posted to the upstream issue.
+Prepared as a possible follow-up to [PdfCraft issue #7366](https://github.com/storytold/pdfcraft/issues/7366),
+[TWAIN PR #8173](https://github.com/storytold/pdfcraft/pull/8173) and
+[scanner UI PR #9274](https://github.com/storytold/pdfcraft/pull/9274).
+This text has not been posted upstream. It is an offer to coordinate with the existing
+contributors, not a new competing scanner feature request.
 
 Hi, I have published a Windows scanner implementation that may be useful for this request:
 
 https://github.com/LyriC-spec/PdfCraft-Scanner
 
-The reviewed baseline is PdfCraft 0.18.2. The public repository pins the upstream and translation commits and publishes the complete source changes in `patches/scanner.patch`. It is not yet a port to 0.23.2 or current upstream, so this is a code proposal for discussion rather than a merge-ready upstream change.
+The public fork now contains a port to the official PdfCraft 0.23.2 release, with
+typed DialogHost integration and the current shared UI controls. It pins the upstream,
+translation and font commits and publishes its source changes in `patches/scanner.patch`.
+The port is undergoing Windows build and installer qualification. It targets the
+stable release, not current upstream main, so the complete fork patch is not a
+merge-ready upstream contribution.
 
 The scanner work includes:
 
@@ -16,10 +25,18 @@ The scanner work includes:
 - Asking for additional pages or batches, creating a PDF or appending to an existing document, and retaining pages already received when a later transfer fails.
 - Shared engine/automation entry points and tests with synthetic scanner servers.
 
-Brother MFC-L2960DW LAN hardware checks covered WIA/TWAIN feeder acquisition, TWAIN duplex and automatic TWAIN flatbed selection with an empty feeder. WIA duplex, physical 64-bit TWAIN devices and automatic selection of a loaded feeder remain unqualified. The Brother TWAIN driver returned approximately 204 × 291 mm despite an A4 request.
+I saw the ongoing TWAIN and scanner UI work in #8173 and #9274. Would one focused
+part of this implementation help those efforts, for example the isolated 32-bit
+TWAIN helper, repeat-batch/append behavior, or the fake-device regression tests?
+I would adapt a small contribution to the agreed shared scanner contract rather
+than introduce another competing UI or protocol abstraction.
+
+Earlier Brother MFC-L2960DW LAN hardware checks covered WIA/TWAIN feeder acquisition, TWAIN duplex and automatic TWAIN flatbed selection with an empty feeder. These checks predate the 0.23.2 port. WIA duplex, physical 64-bit TWAIN devices and automatic selection of a loaded feeder remain unqualified. The Brother TWAIN driver returned approximately 204 × 291 mm despite an A4 request.
 
 The TWAIN FFI is isolated in its helper process. Its local owner's approval does not constitute upstream approval of an exception to the unsafe-code policy; that design would need your review. Provenance and MIT/Apache notices for the earlier scanner work are preserved. No Adobe assets or private test documents are included.
 
 The repository also contains distribution-specific installer and update code. Those parts should be reviewed separately from any upstream scanner integration: the fork's update repository, public key and release policy are not proposed as upstream defaults.
 
-Would this approach be useful, and which part would you prefer as the first focused contribution?
+Which part would you prefer as a first focused contribution, and who should it be
+coordinated with?
+
