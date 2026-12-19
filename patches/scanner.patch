@@ -5482,10 +5482,10 @@ index 0000000..17a82e7
 +}
 diff --git a/crates/scanner-update/src/package.rs b/crates/scanner-update/src/package.rs
 new file mode 100644
-index 0000000..ff64fc9
+index 0000000..515350a
 --- /dev/null
 +++ b/crates/scanner-update/src/package.rs
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,211 @@
 +//! Build an allowlisted per-user NSIS package; private application state is never an input.
 +#![forbid(unsafe_code)]
 +#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -5519,7 +5519,7 @@ index 0000000..ff64fc9
 +    if value.contains(['$', '"', '\r', '\n']) {
 +        return Err("The build path contains unsupported NSIS characters".into());
 +    }
-+    Ok(value.replace('\\', "/"))
++    Ok(if cfg!(windows) { value.replace('/', "\\") } else { value.replace('\\', "/") })
 +}
 +
 +fn copy(source: &Path, target: &Path) -> Result<(), String> {
@@ -5659,7 +5659,8 @@ index 0000000..ff64fc9
 +
 +    #[test]
 +    fn windows_canonical_paths_are_usable_by_nsis() {
-+        assert_eq!(nsis_path(Path::new(r"\\?\D:\a\Scanner\dist\setup.exe")).unwrap(), "D:/a/Scanner/dist/setup.exe");
++        let expected = if cfg!(windows) { r"D:\a\Scanner\dist\setup.exe" } else { "D:/a/Scanner/dist/setup.exe" };
++        assert_eq!(nsis_path(Path::new(r"\\?\D:\a\Scanner\dist\setup.exe")).unwrap(), expected);
 +        assert!(nsis_path(Path::new("build/$INSTDIR/payload")).is_err());
 +        assert!(nsis_path(Path::new("build/\"/payload")).is_err());
 +    }
@@ -5670,6 +5671,30 @@ index 0000000..ff64fc9
 +        for (origin, _) in SOURCE_FILES {
 +            assert!(std::fs::symlink_metadata(source.join(origin)).is_ok_and(|m| m.is_file()), "missing source input: {origin}");
 +        }
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn native_nsis_compiles_a_canonical_payload_path_with_spaces() {
++        let work = tempfile::Builder::new().prefix("scanner path probe ").tempdir_in(std::env::current_dir().unwrap()).unwrap();
++        let work = work.path().canonicalize().unwrap();
++        let input = work.join("payload input.txt");
++        let output = work.join("path-probe.exe");
++        let script = work.join("path-probe.nsi");
++        std::fs::write(&input, b"Synthetic installer path probe").unwrap();
++        std::fs::write(
++            &script,
++            format!(
++                "\u{feff}Unicode true\nName \"Path probe\"\nOutFile \"{}\"\nSection\nFile \"{}\"\nSectionEnd\n",
++                nsis_path(&output).unwrap(),
++                nsis_path(&input).unwrap()
++            ),
++        )
++        .unwrap();
++        let compiler = std::env::var_os("MAKENSIS").unwrap_or_else(|| "makensis".into());
++        let status = std::process::Command::new(compiler).args(["/WX", "/V2"]).arg(nsis_path(&script).unwrap()).status().unwrap();
++        assert!(status.success(), "native NSIS must resolve the actual canonical input path");
++        assert!(output.is_file());
 +    }
 +}
 diff --git a/crates/scanner-update/src/publish.rs b/crates/scanner-update/src/publish.rs
