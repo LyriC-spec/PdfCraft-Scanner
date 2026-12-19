@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parent.parent
-config = json.loads((root/'upstream.json').read_text())
+config = json.loads((root/'upstream.json').read_text(encoding='utf-8'))
 
 def command(*args, cwd=None):
     subprocess.run(args,cwd=cwd,check=True)
@@ -32,7 +32,7 @@ checkout(config['i18n_repository'],config['i18n_commit'],i18n)
 fonts=root/'craft-fonts'
 checkout(config['fonts_repository'],config['fonts_commit'],fonts)
 for manifest in ['fonts/manifest.txt','fonts/simplified-chinese-manifest.txt']:
-    for line in (fonts/manifest).read_text().splitlines():
+    for line in (fonts/manifest).read_text(encoding='utf-8').splitlines():
         if not line.strip() or line.lstrip().startswith('#'): continue
         fields=[field.strip() for field in line.split(' | ')]
         if len(fields)!=8 or fields[4]!='OFL-1.1': raise SystemExit('Unexpected font manifest entry')
@@ -41,7 +41,7 @@ for manifest in ['fonts/manifest.txt','fonts/simplified-chinese-manifest.txt']:
             if path.is_absolute() or '..' in path.parts or path.parts[0]!='fonts': raise SystemExit('Unexpected font path')
             if not (fonts/path).is_file() or (fonts/path).is_symlink(): raise SystemExit('Missing font input')
         if hashlib.sha256((fonts/fields[2]).read_bytes()).hexdigest()!=fields[6]: raise SystemExit('Font checksum mismatch')
-        if 'SIL OPEN FONT LICENSE Version 1.1' not in (fonts/fields[5]).read_text(): raise SystemExit('Missing font licence')
+        if 'SIL OPEN FONT LICENSE Version 1.1' not in (fonts/fields[5]).read_text(encoding='utf-8'): raise SystemExit('Missing font licence')
 for name,directory in [('scanner.patch',source),('de-scanner.patch',i18n)]:
     patch=root/'patches'/name
     expected=config['patches'][name]

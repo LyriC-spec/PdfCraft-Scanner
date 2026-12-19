@@ -11,8 +11,8 @@ archiver=shutil.which('7z')
 if not archiver: raise SystemExit('7-Zip is required to verify the NSIS payload')
 archiver=str(Path(archiver).resolve())
 directory=Path(sys.argv[1]).resolve()
-manifest=json.loads((directory/'payload-manifest.json').read_text())
-offer=json.loads((directory/'manifest.json').read_text())
+manifest=json.loads((directory/'payload-manifest.json').read_text(encoding='utf-8'))
+offer=json.loads((directory/'manifest.json').read_text(encoding='utf-8'))
 setup=directory/f"PdfCraft-Scanner-{offer['version']}-Setup.exe"
 if setup.stat().st_size!=offer['size'] or hashlib.sha256(setup.read_bytes()).hexdigest()!=offer['sha256']:
     raise SystemExit('Setup differs from the release manifest')
@@ -32,5 +32,5 @@ with tempfile.TemporaryDirectory(prefix='scanner-archive-') as name:
         raise SystemExit('Private state entered the package')
 result={'archive_integrity':True,'all_payload_hashes_match':True,'payload_files':len(manifest),
         'private_state_absent':True,'sha256':offer['sha256'],'version':offer['version']}
-(directory/'archive-checks.json').write_text(json.dumps(result,indent=2)+'\n')
+(directory/'archive-checks.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(result))

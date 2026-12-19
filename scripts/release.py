@@ -12,7 +12,7 @@ import tempfile
 root=Path(__file__).resolve().parent.parent
 
 def plan():
-    request=json.loads((root/'releases/publish.json').read_text())
+    request=json.loads((root/'releases/publish.json').read_text(encoding='utf-8'))
     if set(request)!={'version','run_id','source_commit'}: raise SystemExit('Unexpected release-request fields')
     version=request['version']
     if not isinstance(version,str) or not re.fullmatch(r'(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){3}',version) or any(int(p)>65535 for p in version.split('.')):
@@ -28,7 +28,7 @@ def plan():
     return request,signed,manifest
 
 def gh(*args):
-    return subprocess.check_output(['gh',*args],text=True)
+    return subprocess.check_output(['gh',*args],text=True,encoding='utf-8')
 
 def check_run(request):
     repository=os.environ['GITHUB_REPOSITORY']
@@ -58,7 +58,7 @@ def publish():
     else:
         with tempfile.TemporaryDirectory() as name:
             notes=Path(name)/'notes.md'
-            notes.write_text(manifest['notes']+'\n\nSource: '+request['source_commit']+'\n\nAutomated Windows installer/handoff acceptance passed. Physical scanner qualification remains as documented.\n')
+            notes.write_text(manifest['notes']+'\n\nSource: '+request['source_commit']+'\n\nAutomated Windows installer/handoff acceptance passed. Physical scanner qualification remains as documented.\n',encoding='utf-8')
             subprocess.run(['gh','release','create',tag,'--repo',repository,'--target',request['source_commit'],
                             '--draft','--title','PdfCraft Scanner '+request['version'],'--notes-file',str(notes)],check=True)
     # Upload everything while still a draft. The last operation makes this complete release latest.
