@@ -2,7 +2,11 @@
 
 Windows-Ausgabe von [PdfCraft](https://github.com/storytold/pdfcraft) mit Scanner-Erweiterung und signierten Updates.
 
-Die Einrichtung der öffentlichen Builds und der ersten Update-Ausgabe läuft. Eine bestandene Build-Prüfung ist noch keine Freigabe eines Updatepakets. Bis die Migration abgeschlossen ist, bleibt der bisherige Installations- und Updateweg erhalten.
+Die erste öffentliche Ausgabe **0.18.2.3** ist verfügbar: **[Windows-x64-Setup herunterladen](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/download/scanner-v0.18.2.3/PdfCraft-Scanner-0.18.2.3-Setup.exe)** · [Release und Hinweise](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/tag/scanner-v0.18.2.3).
+
+Nach der Installation im Startmenü **PdfCraft Scanner** öffnen. Weitere freigegebene Scanner-Ausgaben erscheinen unter **Hilfe → Nach Updates suchen**. Ältere Ausgaben ohne eigenen Updater brauchen einmal dieses Setup.
+
+Geprüft sind 48 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und alle 39 Paketdateien. Ein separater Windows-Durchlauf prüfte Signatur, Installation, Warten auf das Programmende, Update, Neustart und datenbewahrende Deinstallation. Seine Vorgängerversion ist eine synthetische Revision; die Grenzen der physischen Scanner-Tests stehen unten.
 
 ## Scanner-Funktionen
 
