@@ -49,7 +49,7 @@ def publish():
     request,signed,manifest=plan()
     check_run(request)
     if os.environ.get('VERIFIED_SHA256')!=manifest['sha256']: raise SystemExit('Missing successful signature/Windows-job binding')
-    setup=verify_bytes(root/'artifact',manifest)
+    setup=verify_bytes(root/'artifact/dist',manifest)
     repository=os.environ['GITHUB_REPOSITORY']
     tag='scanner-v'+request['version']
     result=subprocess.run(['gh','release','view',tag,'--repo',repository,'--json','isDraft'],capture_output=True,text=True)
@@ -76,5 +76,8 @@ if __name__=='__main__':
             output.write('version='+request['version']+'\nrun_id='+str(request['run_id'])+'\n')
     elif action=='check-run':
         check_run(plan()[0])
+    elif action=='check-package':
+        verify_bytes(root/'artifact/dist',plan()[2])
+        print('Downloaded installer location, size and SHA-256 match the approved manifest; signature verification still required.')
     elif action=='publish': publish()
     else: raise SystemExit('Unknown release operation')

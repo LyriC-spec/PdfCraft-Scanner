@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Version)
 $ErrorActionPreference = 'Stop'
-$setup = Join-Path $PWD "artifact/PdfCraft-Scanner-$Version-Setup.exe"
+$setup = Join-Path $PWD "artifact/dist/PdfCraft-Scanner-$Version-Setup.exe"
 $installed = Join-Path $env:LOCALAPPDATA 'Programs/PdfCraftScanner'
 if (Test-Path $installed) { throw 'Refusing to overwrite an existing CI-user installation' }
 $job = Join-Path $env:TEMP ('scanner-acceptance-' + [guid]::NewGuid().ToString('N'))

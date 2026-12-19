@@ -35,6 +35,8 @@ jobs:
           path: artifact
           run-id: ${{ steps.plan.outputs.run_id }}
           github-token: ${{ github.token }}
+      - name: Check downloaded package location and bytes
+        run: python scripts/release.py check-package
       - name: Materialize trusted verifier source
         run: python scripts/materialize.py
       - name: Build verifier independently of the downloaded artifact
@@ -51,7 +53,7 @@ jobs:
         env:
           APPROVED_VERSION: ${{ steps.plan.outputs.version }}
         run: |
-          & source/target/release/scanner-verify.exe "releases/$env:APPROVED_VERSION.json" "artifact/PdfCraft-Scanner-$env:APPROVED_VERSION-Setup.exe" $env:APPROVED_VERSION
+          & source/target/release/scanner-verify.exe "releases/$env:APPROVED_VERSION.json" "artifact/dist/PdfCraft-Scanner-$env:APPROVED_VERSION-Setup.exe" $env:APPROVED_VERSION
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $offer = Get-Content "releases/$env:APPROVED_VERSION.json" -Raw | ConvertFrom-Json
           $metadata = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($offer.payload)) | ConvertFrom-Json
