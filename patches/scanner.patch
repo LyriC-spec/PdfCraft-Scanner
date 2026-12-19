@@ -6668,10 +6668,10 @@ index 0000000000000000000000000000000000000000..6f623536dc9cbc09d164fe1538619d2e
 +    }
 +}
 diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
-index 1a863319dc52783990d713d1295a77dd2c3ec698..fdc19c1358ee0cbda5315d2a42af5e334b234dba 100644
+index 1a863319dc52783990d713d1295a77dd2c3ec698..d26ff62acd2afb81bae2861cabe996961f91fdee 100644
 --- a/crates/ui-egui/src/platform/updates.rs
 +++ b/crates/ui-egui/src/platform/updates.rs
-@@ -1,133 +1,372 @@
+@@ -1,133 +1,373 @@
 -//! Help ▸ Check for updates and the check at start, through `craft_update`: the flow itself is its
 -//! `Updater`; this module feeds it the app's unsaved-work facts and carries out what it asks for,
 -//! and shows the outcome of a check in `UpdateCheckDialog` on the app's `DialogHost`.
@@ -7119,7 +7119,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..fdc19c1358ee0cbda5315d2a42af5e33
 +        assert!(sender.send(Ok(staging::Handoff { dir: job.path().to_path_buf(), child: None })).is_ok());
 +        app.scanner_updates.handing_off = Some(receiver);
 +        let mut asked_to_close = false;
-+        let output = ctx.run_ui(Default::default(), |ui| {
++        let mut output = ctx.run_ui(Default::default(), |ui| {
 +            let ctx = ui.ctx();
 +            app.poll_scanner_updates(ctx);
 +            craft::ui::shell::embed::logic(ctx, || {
@@ -7127,6 +7127,7 @@ index 1a863319dc52783990d713d1295a77dd2c3ec698..fdc19c1358ee0cbda5315d2a42af5e33
 +                craft::ui::shell::embed::CloseDecision::Close
 +            });
 +        });
++        output.textures_delta.clear(); // This logic-only test does not render the frame.
 +        assert!(!asked_to_close, "the logic phase must not request the window's close before this frame's edits");
 +        assert!(!output.viewport_output.values().any(|v| v.commands.iter().any(|c| matches!(c, egui::ViewportCommand::Close))));
 +        assert!(app.close_guard.is_none(), "the logic phase must not begin closing before this frame's edits");

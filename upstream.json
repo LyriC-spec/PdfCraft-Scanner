@@ -16,7 +16,7 @@
     "docs/brand/artcraft-mark.svg"
   ],
   "patches": {
-    "scanner.patch": "76093847ceba394fd2c59cec553e7716357db42bf0e2f483a4f81c80337de887",
+    "scanner.patch": "167d0fdfff26016826d2be529d32ef50e95cf605a5405c052880a270305b9dad",
     "de-scanner.patch": "083d8e340016f4060bb101b751470e280f1ad094ca69a48bfbc94e719b59a4c4"
   },
   "fonts_repository": "storytold/craft-fonts",
