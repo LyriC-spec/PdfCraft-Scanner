@@ -45,9 +45,29 @@ def verify_bytes(directory,manifest):
         raise SystemExit('Downloaded package does not match the approved bytes')
     return setup
 
+def approval_commit(request):
+    repository=os.environ['GITHUB_REPOSITORY']
+    commit=os.environ['GITHUB_SHA']
+    if os.environ.get('GITHUB_REF')!='refs/heads/main' or not re.fullmatch('[0-9a-f]{40}',commit):
+        raise SystemExit('Publication requires the current main-branch approval commit')
+    head=json.loads(gh('api',f'repos/{repository}/git/ref/heads/main'))
+    if head['object']['sha']!=commit: raise SystemExit('Main advanced; publish from its current reviewed approval')
+    comparison=json.loads(gh('api',f"repos/{repository}/compare/{request['source_commit']}...{commit}"))
+    files=comparison.get('files',[])
+    if comparison.get('status') not in ('ahead','identical') or comparison.get('behind_by')!=0 or not 0<=comparison.get('total_commits',1000)<=10 or len(files)>=300:
+        raise SystemExit('Approval is not a bounded descendant of the verified product source')
+    allowed={'.github/workflows/release.yml','scripts/release.py','scripts/test-release-policy.py','scripts/test-install-update.ps1','README.md'}
+    for file in files:
+        for field in ('filename','previous_filename'):
+            name=file.get(field)
+            if name is not None and name not in allowed and not name.startswith(('releases/','docs/')):
+                raise SystemExit('Product/build inputs changed after the verified build: '+name)
+    return commit
+
 def publish():
     request,signed,manifest=plan()
     check_run(request)
+    approval=approval_commit(request)
     if os.environ.get('VERIFIED_SHA256')!=manifest['sha256']: raise SystemExit('Missing successful signature/Windows-job binding')
     setup=verify_bytes(root/'artifact/dist',manifest)
     repository=os.environ['GITHUB_REPOSITORY']
@@ -58,8 +78,8 @@ def publish():
     else:
         with tempfile.TemporaryDirectory() as name:
             notes=Path(name)/'notes.md'
-            notes.write_text(manifest['notes']+'\n\nSource: '+request['source_commit']+'\n\nAutomated Windows installer/handoff acceptance passed. Physical scanner qualification remains as documented.\n',encoding='utf-8')
-            subprocess.run(['gh','release','create',tag,'--repo',repository,'--target',request['source_commit'],
+            notes.write_text(manifest['notes']+'\n\nCompiled product source: '+request['source_commit']+'\nApproval/tag commit: '+approval+'\n\nProduct inputs are unchanged between these commits. Automated Windows installer/handoff acceptance passed. Physical scanner qualification remains as documented.\n',encoding='utf-8')
+            subprocess.run(['gh','release','create',tag,'--repo',repository,'--target',approval,
                             '--draft','--title','PdfCraft Scanner '+request['version'],'--notes-file',str(notes)],check=True)
     # Upload everything while still a draft. The last operation makes this complete release latest.
     public=root/'artifact/latest.json'

@@ -16,3 +16,7 @@ Die erste GitHub-fähige Ausgabe ist als 0.18.2.3 vorgesehen. Eine vorhandene In
 ## Was automatisch geschieht
 
 Quelländerungen starten Builds und Tests. Offizielle Hersteller-Releases werden täglich geprüft und als Integrationsaufgabe gemeldet. Ein Konflikt oder ungeprüfter Herstellerstand wird nicht stillschweigend in eine Scanner-Ausgabe übernommen. Nach der signierten Freigabe läuft die Veröffentlichung automatisch; die installierte App bietet die neue Ausgabe über „Hilfe → Nach Updates suchen“ an.
+
+## Build-Stand und Freigabe-Tag
+
+Der Release-Tag zeigt auf den aktuellen geprüften Freigabe-Commit auf main. Der tatsächlich kompilierte Produktstand steht weiterhin in publish.json, den Release-Notizen und BUILD-INFO.json. Der Publisher prüft, dass dazwischen nur Freigabedateien, Veröffentlichungstests und Dokumentation geändert wurden. Änderungen an Produktpatches, festgelegten Build-Eingängen oder Paketvorlagen verlangen einen neuen erfolgreichen Build. Dadurch kann das normale kurzlebige GitHub-Token die aktuelle Freigabe veröffentlichen, ohne zusätzliche Workflow-Schreibrechte zu erhalten.
