@@ -1,0 +1,123 @@
+name: Build and test Scanner
+on:
+  push:
+    paths: ['patches/**', 'upstream.json', 'packaging/**', 'scripts/materialize.py', 'scripts/verify-package.py', '.github/workflows/build.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scanner-build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_PROFILE_RELEASE_LTO: 'false'
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+  CARGO_PROFILE_RELEASE_DEBUG: '0'
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Materialize reviewed source
+        run: python scripts/materialize.py
+      - name: Prepare Rust and NSIS
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-msvc,i686-pc-windows-msvc
+          rustup default 1.100.1
+          choco install nsis --version=3.13.0 -y --no-progress
+          'C:\Program Files (x86)\NSIS' >> $env:GITHUB_PATH
+          'C:\Program Files\NSIS' >> $env:GITHUB_PATH
+          'C:\Program Files\7-Zip' >> $env:GITHUB_PATH
+          "CRAFT_I18N_DIR=$env:GITHUB_WORKSPACE\craft-i18n" >> $env:GITHUB_ENV
+          'PDFCRAFT_REQUIRE_WINRES=1' >> $env:GITHUB_ENV
+          'RUSTFLAGS=-C target-feature=+crt-static' >> $env:GITHUB_ENV
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            source/target
+            source/apps/pdfcraft-twain/target
+          key: scanner-windows-rust11001-${{ hashFiles('upstream.json', 'patches/**') }}
+          restore-keys: scanner-windows-rust11001-
+      - name: Format and targeted scanner/update tests
+        working-directory: source
+        shell: pwsh
+        run: |
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-scanner-update -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-automation --test scanner_updates --test scanning -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-ui-egui --test scan --test updates_scanner -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release -p pdfcraft-ui-egui --lib handoff_tests -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target x86_64-pc-windows-msvc -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/pdfcraft-twain/Cargo.toml --release --target i686-pc-windows-msvc -j2
+          exit $LASTEXITCODE
+      - name: Strict native checks
+        working-directory: source
+        shell: pwsh
+        run: |
+          cargo clippy --release -p pdfcraft-scanner-update -p pdfcraft-scanner-updater -p pdfcraft-ui-egui -p pdfcraft-automation --all-targets -j2 -- -D warnings
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo run --release -p xtask -j2 -- layers
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo run --release -p xtask -j2 -- assets
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo run --release -p xtask -j2 -- parity
+          exit $LASTEXITCODE
+      - name: Build application, helpers and OCR inputs
+        working-directory: source
+        shell: pwsh
+        run: |
+          cargo build --release -p pdfcraft -p pdfcraft-cli -p pdfcraft-scanner-updater -p pdfcraft-scanner-update --bins -j2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo run --release -p xtask -j2 -- models
+          exit $LASTEXITCODE
+      - name: Package and independently verify
+        shell: pwsh
+        env:
+          SCANNER_SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          $version = (Get-Content upstream.json -Raw | ConvertFrom-Json).scanner_version
+          Copy-Item source/apps/pdfcraft-twain/target/i686-pc-windows-msvc/release/pdfcraft-twain.exe source/target/release/pdfcraft-twain-32.exe
+          Copy-Item source/apps/pdfcraft-twain/target/x86_64-pc-windows-msvc/release/pdfcraft-twain.exe source/target/release/pdfcraft-twain-64.exe
+          & source/target/release/scanner-package.exe $version source/target/release source packaging dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/verify-package.py dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content dist/manifest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scanner-package
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.json
+            dist/*.sha256
+            source/target/release/scanner-verify.exe
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 scripts/materialize.py
+      - name: Check Web target
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+          export CRAFT_I18N_DIR="$GITHUB_WORKSPACE/craft-i18n"
+          cargo check --manifest-path source/Cargo.toml -p pdfcraft-web --target wasm32-unknown-unknown -j2

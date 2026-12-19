@@ -1,0 +1,9 @@
+/source/
+/craft-i18n/
+/dist/
+/target/
+__pycache__/
+*.pem
+*.pfx
+*.key
+

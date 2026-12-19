@@ -1,0 +1,85 @@
+name: Publish approved Scanner update
+on:
+  push:
+    branches: [main]
+    paths: ['releases/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scanner-publication
+  cancel-in-progress: false
+jobs:
+  windows-acceptance:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha256: ${{ steps.verified.outputs.sha256 }}
+      run_id: ${{ steps.plan.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python scripts/release.py plan
+      - name: Require a successful trusted build
+        run: python scripts/release.py check-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scanner-package
+          path: artifact
+          run-id: ${{ steps.plan.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Materialize trusted verifier source
+        run: python scripts/materialize.py
+      - name: Build verifier independently of the downloaded artifact
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          $env:CRAFT_I18N_DIR = "$env:GITHUB_WORKSPACE\craft-i18n"
+          cargo build --manifest-path source/Cargo.toml --release -p pdfcraft-scanner-update --bin scanner-verify -j2
+          exit $LASTEXITCODE
+      - id: verified
+        name: Authenticate exact package and version
+        shell: pwsh
+        env:
+          APPROVED_VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          & source/target/release/scanner-verify.exe "releases/$env:APPROVED_VERSION.json" "artifact/PdfCraft-Scanner-$env:APPROVED_VERSION-Setup.exe" $env:APPROVED_VERSION
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $offer = Get-Content "releases/$env:APPROVED_VERSION.json" -Raw | ConvertFrom-Json
+          $metadata = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($offer.payload)) | ConvertFrom-Json
+          "sha256=$($metadata.sha256)" >> $env:GITHUB_OUTPUT
+      - name: Exercise Windows installer and authenticated update handoff
+        shell: pwsh
+        env:
+          APPROVED_VERSION: ${{ steps.plan.outputs.version }}
+        run: ./scripts/test-install-update.ps1 -Version $env:APPROVED_VERSION
+  publish:
+    needs: windows-acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scanner-package
+          path: artifact
+          run-id: ${{ needs.windows-acceptance.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publish only the verified complete release
+        run: python3 scripts/release.py publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA256: ${{ needs.windows-acceptance.outputs.sha256 }}

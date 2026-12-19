@@ -1,0 +1,1 @@
+PdfCraft Scanner mit öffentlichem GitHub-Updatekanal und automatischen Windows-Builds. TWAIN/WIA, DPI, Duplex, weitere Scanstapel und Einzugsautomatik bleiben enthalten. Herstellergrundlage weiterhin 0.18.2; 0.23.2 ist noch nicht integriert. Hardwaregrenzen stehen in der Dokumentation.

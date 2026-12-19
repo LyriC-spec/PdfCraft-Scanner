@@ -1,0 +1,22 @@
+PdfCraft Scanner {version}
+
+Dieses Setup installiert die eigene Scanner-Ausgabe für dein Windows-Konto.
+Die Herstellergrundlage ist weiterhin 0.18.2; die vierte Versionszahl bezeichnet
+unsere Ausgabe. Hersteller-Version 0.23.2 ist noch nicht integriert.
+
+Alle PdfCraft-Fenster und Scanvorgänge vor der Installation schließen.
+Danach über PdfCraft Scanner im Startmenü öffnen.
+Updates: Hilfe > Nach Updates suchen > Aktualisieren und neu starten.
+Die Updatequelle sind die öffentlichen GitHub-Releases von LyriC-spec/PdfCraft-Scanner.
+Es wird kein GitHub-Konto oder VPN zum Herunterladen benötigt.
+
+Updates werden vor der Installation auf Signatur, passende Version und Paketinhalt
+geprüft. Der Helfer beendet keine fremden Dokumentfenster. Bei einem Setupfehler
+versucht er die gesicherten Programmdateien wiederherzustellen. Persönliche
+Einstellungen, Dokumente, Zertifikate und PdfCraftData werden nicht überschrieben.
+Nicht während der Installation ausschalten. Es besteht keine Stromausfallgarantie.
+
+Bei der Migration von einer älteren Scanner-Ausgabe zuerst diese Ausgabe installieren.
+Den alten privaten Updatekanal erst nach erfolgreicher Umstellung entfernen.
+Die Updatesignatur ist keine Windows-Authenticode-Herausgebersignatur.
+

@@ -1,0 +1,22 @@
+{
+  "repository": "storytold/pdfcraft",
+  "commit": "7faa4f35cefb0dea04137ec475bdc770945c22cd",
+  "version": "0.18.2",
+  "scanner_version": "0.18.2.3",
+  "i18n_repository": "storytold/craft-i18n",
+  "i18n_commit": "575cfdef63227b14daf173b8cc87928bfdfa325e",
+  "removed_brand_assets": [
+    "docs/brand/artcraft-logo-white.png",
+    "docs/brand/artcraft-logo-white.svg",
+    "docs/brand/artcraft-logo.png",
+    "docs/brand/artcraft-logo.svg",
+    "docs/brand/artcraft-mark-black.png",
+    "docs/brand/artcraft-mark-black.svg",
+    "docs/brand/artcraft-mark.png",
+    "docs/brand/artcraft-mark.svg"
+  ],
+  "patches": {
+    "scanner.patch": "8f4be061c0d9bbf97cb8512a89807c8118b4ee4e881b95554c790160fe4f4364",
+    "de-scanner.patch": "4d217e0a1c9c8f0f4a6c9406a6005f0bb087518fc7c7ff402ded2023cbb532ff"
+  }
+}

@@ -1,0 +1,45 @@
+diff --git a/locales/de/pdfcraft.tsv b/locales/de/pdfcraft.tsv
+index 30a62f1..0f67412 100644
+--- a/locales/de/pdfcraft.tsv
++++ b/locales/de/pdfcraft.tsv
+@@ -3983,3 +3983,40 @@ document scrollbar width	Wide	Breit
+ 	…or paste the raw text here; # headings, - bullets	…oder Rohtext hier einfügen; # Überschriften, - Aufzählungen
+ 	− Page {p}	− Seite {p}
+ 	−LOC	−LOC
++	Show scanner settings dialog (TWAIN)	Einstellungsdialog des Scanners anzeigen (TWAIN)
++	Append to current PDF	An aktuelle PDF anhängen
++	Could not append scanned pages; the scans have been kept.	Die gescannten Seiten konnten nicht angehängt werden. Die Scans bleiben erhalten.
++	The target PDF was closed; the scans have been kept.	Die Ziel-PDF wurde geschlossen. Die Scans bleiben erhalten.
++	PdfCraft with TWAIN and WIA	PdfCraft mit TWAIN und WIA
++	Local scanner build based on the open-source PdfCraft project.	Lokale Version mit Scannerfunktion auf Grundlage des Open-Source-Projekts PdfCraft.
++	Local scanner build	Lokale Version mit Scannerfunktion
++	For USB or network scanners, install the manufacturer's scanner driver. AirScan scanners can also be added by IP address.	Für USB- und Netzwerkscanner wird der Scannertreiber des Herstellers benötigt. AirScan-Geräte lassen sich auch über ihre IP-Adresse hinzufügen.
++
++	Text recognition models are missing.	Die Modelle für die Texterkennung fehlen.
++	Text recognition currently uses the built-in English model.	Die Texterkennung verwendet derzeit das integrierte englische Modell.
++	Scan more pages or create the PDF?	Weitere Seiten scannen oder PDF erstellen?
++	Scan next batch	Weiteren Stapel scannen
++	Automatic (both sides)	Automatisch (beidseitig)
++	Paper in feeder: use feeder. Feeder empty: use flatbed. Checked before each scan.	Papier im Einzug: Einzug verwenden. Einzug leer: Flachbett verwenden. Prüfung vor jedem Scan.
++	The driver cannot report whether paper is in the feeder. Select flatbed or document feeder manually.	Der Treiber meldet keinen Papierstatus. Bitte Flachbett oder Dokumenteneinzug manuell auswählen.
++	Manufacturer updates	Hersteller-Updates
++	Installed: PdfCraft {version} with scanner extension	Installiert: PdfCraft {version} mit Scanner-Erweiterung
++	PdfCraft {version} is available.	PdfCraft {version} ist verfügbar.
++	To keep scanning, this edition must be updated together with its scanner extension. Installing the official package would replace this edition.	Für die neue Version muss auch unsere Scanner-Erweiterung übernommen werden. Das offizielle Installationspaket würde diese Sonderversion ersetzen.
++	View manufacturer releases	Hersteller-Versionen ansehen
++	The manufacturer has not published a newer version.	Der Hersteller hat keine neuere Version veröffentlicht.
++	Checking for updates...	Es wird nach Updates gesucht …
++	Could not check for updates.	Die Updateprüfung ist fehlgeschlagen.
++	Update checks are managed by the launcher version settings.	Die Versionsvorgaben des Launchers steuern die Updateprüfung.
++	Scanner updates	Scanner-Updates
++	Installed: PdfCraft Scanner {version}	Installiert: PdfCraft Scanner {version}
++	Checking for scanner updates...	Es wird nach Scanner-Updates gesucht …
++	Downloading and verifying the scanner update...	Das Scanner-Update wird heruntergeladen und geprüft …
++	No newer tested scanner edition is available.	Es ist keine neuere geprüfte Scanner-Version verfügbar.
++	The scanner update could not be completed.	Das Scanner-Update konnte nicht abgeschlossen werden.
++	PdfCraft Scanner {version} is available.	PdfCraft Scanner {version} ist verfügbar.
++	The scanner extension is included. The package is verified before installation.	Die Scanner-Erweiterung ist enthalten. Das Paket wird vor der Installation geprüft.
++	Update and restart	Aktualisieren und neu starten
++	Installation is available in the Windows scanner edition.	Die Installation ist in der Scanner-Version für Windows verfügbar.
++	Update source: home network or VPN. Only tested scanner packages are offered.	Updatequelle: Heimnetz oder VPN. Angeboten werden nur geprüfte Scanner-Pakete.
++	Updates are downloaded from the public PdfCraft Scanner GitHub releases.	Updates werden aus den öffentlichen GitHub-Releases von PdfCraft Scanner geladen.

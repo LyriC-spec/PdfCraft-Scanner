@@ -1,9 +1,33 @@
 # PdfCraft Scanner
 
-Public source patches and release automation for a Windows Scanner edition of [PdfCraft](https://github.com/storytold/pdfcraft).
+Windows-Ausgabe von [PdfCraft](https://github.com/storytold/pdfcraft) mit Scanner-Erweiterung und signierten Updates.
 
-The local scanner implementation includes WIA, isolated 32/64-bit TWAIN helpers, DPI and duplex settings, repeated batches and automatic feeder/flatbed selection. Its current application baseline is **PdfCraft 0.18.2**. A current-main or 0.23.2 port is not yet claimed.
+Die Einrichtung der öffentlichen Builds und der ersten Update-Ausgabe läuft. Eine bestandene Build-Prüfung ist noch keine Freigabe eines Updatepakets. Bis die Migration abgeschlossen ist, bleibt der bisherige Installations- und Updateweg erhalten.
 
-Repository setup is in progress. There is no public update release yet. Existing installations must keep their current update source until a tested migration release is available.
+## Scanner-Funktionen
 
-Private documents, credentials and private release-signing keys are not published here. The underlying source and local changes use MIT OR Apache-2.0; provenance and applicable notices will accompany the build inputs.
+- WIA und isolierte 32-/64-Bit-TWAIN-Helfer.
+- DPI, Farbmodus, Papierformat, Flachbett, Einzug und Duplex.
+- Weitere Seiten oder Scanstapel sammeln und an eine PDF anhängen.
+- Papierstatus vor jedem automatischen Scan prüfen: belegter Einzug oder Flachbett bei leerem Einzug.
+- Fertige Seiten bei einem späteren Übertragungsfehler erhalten.
+
+Aktuelle Herstellergrundlage: **PdfCraft 0.18.2**. Eine Übernahme von **0.23.2** oder des heutigen Hauptzweigs ist noch nicht abgeschlossen. Physisch erprobt wurden WIA/TWAIN-Einzug, TWAIN-Duplex und TWAIN-Automatik bei leerem Einzug am Brother MFC-L2960DW LAN. WIA-Duplex, reale 64-Bit-TWAIN-Geräte und automatische Wahl eines gefüllten Einzugs sind nicht physisch qualifiziert. Der Brother-TWAIN-Treiber lieferte trotz A4-Anforderung etwa 204 × 291 mm.
+
+## Quellcode und automatische Builds
+
+upstream.json nennt unveränderliche Hersteller- und Übersetzungsstände. python scripts/materialize.py holt diese Stände, prüft die Patch-Prüfsummen und wendet die veröffentlichten Quelländerungen aus patches/ an. Damit sind die lokalen Änderungen überprüfbar; Herstellerquellen und große Binärdateien werden nicht als zweite Kopie gespeichert.
+
+GitHub Actions baut und testet Windows-App, CLI und beide TWAIN-Helfer. Das Setup wird unabhängig entpackt und jede Paketdatei geprüft. Builds werden zunächst als sieben Tage verfügbare Arbeitsartefakte abgelegt. Neue offizielle Herstellerversionen werden täglich erkannt und als Integrationsaufgabe gemeldet; sie werden nicht ungeprüft übernommen.
+
+## Updates und Freigabe
+
+Der Client prüft eine feste GitHub-Releasequelle und den eingebetteten öffentlichen Ed25519-Schlüssel. Repository, Release-Tag, Dateiname, numerische Version, Größe und SHA-256 müssen passen. Unsichere Dokumentänderungen und unfertige Scans verhindern das Beenden für ein Update.
+
+Ein geprüfter Build wird durch sein außerhalb von GitHub signiertes Manifest freigegeben. Die Veröffentlichung prüft das signierte Paket erneut und testet den Installationshelfer unter Windows. Erst danach wird das Paket als neueste stabile Ausgabe angeboten. Der private Signierschlüssel liegt weder im Repository noch in GitHub Actions. Ein Updatesignatur-Schlüssel ist keine Windows-Authenticode-Herausgebersignatur.
+
+## Herkunft und Lizenz
+
+MIT OR Apache-2.0. Die Scanner-Integration baut auf PdfCraft PR #359 und dem MIT/Apache-lizenzierten Moroz-Froze/pdfcraft-Stand 8b5ff207723f7d33e2a5729e1699ef6953aaecf1 auf. Die Herkunft bleibt in den Quell-READMEs und Notices erhalten. ArtCraft-Markenbilder sind in unseren materialisierten modifizierten Builds entfernt. Es werden keine Adobe-Assets, privaten Scans, Anwendungsdaten oder Zugangsdaten veröffentlicht.
+
+Die lokale Zustimmung zur isolierten nativen TWAIN-Anbindung ist keine Behauptung einer Freigabe durch die Maintainer des Originalprojekts.
