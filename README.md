@@ -2,11 +2,11 @@
 
 Windows-Ausgabe von [PdfCraft](https://github.com/storytold/pdfcraft) mit Scanner-Erweiterung und signierten Updates.
 
-Die erste öffentliche Ausgabe **0.18.2.3** ist verfügbar: **[Windows-x64-Setup herunterladen](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/download/scanner-v0.18.2.3/PdfCraft-Scanner-0.18.2.3-Setup.exe)** · [Release und Hinweise](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/tag/scanner-v0.18.2.3).
+Die Ausgabe **0.23.2.1 auf Herstellergrundlage 0.23.2** ist verfügbar: **[Windows-x64-Setup herunterladen](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/download/scanner-v0.23.2.1/PdfCraft-Scanner-0.23.2.1-Setup.exe)** · [Release und Hinweise](https://github.com/LyriC-spec/PdfCraft-Scanner/releases/tag/scanner-v0.23.2.1).
 
 Nach der Installation im Startmenü **PdfCraft Scanner** öffnen. Weitere freigegebene Scanner-Ausgaben erscheinen unter **Hilfe → Nach Updates suchen**. Ältere Ausgaben ohne eigenen Updater brauchen einmal dieses Setup.
 
-Für **0.18.2.3** bestanden 48 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und die Prüfung aller 39 Paketdateien. Ein separater Windows-Durchlauf prüfte Signatur, Installation, Warten auf das Programmende, Update, Neustart und datenbewahrende Deinstallation. Seine Vorgängerversion war eine synthetische Revision; die Grenzen der physischen Scanner-Tests stehen unten.
+Für **0.23.2.1** bestanden 117 gezielte Windows-Tests, vier Freigabe-/Quellbindungs-Tests und die unabhängige Prüfung aller 39 Paketdateien. Der separate Windows-Durchlauf bestätigte Signatur, Installation, Warten auf das Programmende, Update, Neustart und datenbewahrende Deinstallation. Zusätzlich zur synthetischen Revision wurde das tatsächlich veröffentlichte **0.18.2.3-Setup mit seinem ursprünglichen Updater** aktualisiert; vorhandene Einstellungen blieben erhalten und wurden in das neue Format übernommen. Der öffentliche Installer wurde vollständig heruntergeladen und mit Clientprüfer, OpenSSL und SHA-256 kontrolliert. Belege: [Build und Tests](https://github.com/LyriC-spec/PdfCraft-Scanner/actions/runs/50556364783), [Windows-Abnahme und Veröffentlichung](https://github.com/LyriC-spec/PdfCraft-Scanner/actions/runs/50572338176).
 
 ## Scanner-Funktionen
 
@@ -16,7 +16,7 @@ Für **0.18.2.3** bestanden 48 gezielte Windows-Tests, vier Freigabe-/Quellbindu
 - Papierstatus vor jedem automatischen Scan prüfen: belegter Einzug oder Flachbett bei leerem Einzug.
 - Fertige Seiten bei einem späteren Übertragungsfehler erhalten.
 
-Der Kandidat **0.23.2.1** übernimmt den offiziellen Herstellerstand **PdfCraft 0.23.2** samt neuer Dialogoberfläche. Er wird erst nach abgeschlossenen Builds und Windows-Abnahme als stabiles Update angeboten; der heutige Hersteller-Hauptzweig wird nicht ungeprüft übernommen.
+**0.23.2.1** übernimmt den offiziellen Herstellerstand **PdfCraft 0.23.2** samt neuer Dialogoberfläche. Die Scanner- und Update-Dialoge verwenden deren DialogHost und gemeinsame Bedienelemente. Der heutige Hersteller-Hauptzweig wird nicht ungeprüft übernommen.
 
 Frühere physische Prüfungen am Brother MFC-L2960DW LAN betrafen WIA/TWAIN-Einzug, TWAIN-Duplex und TWAIN-Automatik bei leerem Einzug. Sie sind keine erneute Gerätequalifikation der 0.23.2-Portierung. WIA-Duplex, reale 64-Bit-TWAIN-Geräte und automatische Wahl eines gefüllten Einzugs sind nicht physisch qualifiziert. Der Brother-TWAIN-Treiber lieferte trotz A4-Anforderung etwa 204 × 291 mm.
 

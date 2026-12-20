@@ -13,9 +13,14 @@ https://github.com/LyriC-spec/PdfCraft-Scanner
 The public fork now contains a port to the official PdfCraft 0.23.2 release, with
 typed DialogHost integration and the current shared UI controls. It pins the upstream,
 translation and font commits and publishes its source changes in `patches/scanner.patch`.
-The port is undergoing Windows build and installer qualification. It targets the
-stable release, not current upstream main, so the complete fork patch is not a
-merge-ready upstream contribution.
+Scanner 0.23.2.1 has completed Windows build and installer qualification:
+117 targeted native tests, four release-policy tests, independent verification
+of all 39 package files, and installation/update/restart acceptance passed.
+The published 0.18.2.3 installer was upgraded using its original helper, with
+existing settings retained and imported. Evidence: [build](https://github.com/LyriC-spec/PdfCraft-Scanner/actions/runs/50556364783)
+and [Windows acceptance/release](https://github.com/LyriC-spec/PdfCraft-Scanner/actions/runs/50572338176).
+This targets the stable release rather than current upstream main; the complete
+fork patch still needs adaptation for an upstream contribution.
 
 The scanner work includes:
 
