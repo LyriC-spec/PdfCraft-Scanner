@@ -1,5 +1,7 @@
 # Scanner integration proposal for upstream
 
+A [short ready-to-post comment](scanner-issue-comment.md) is prepared for the existing issue #7366. It has not been posted.
+
 Prepared as a possible follow-up to [PdfCraft issue #7366](https://github.com/storytold/pdfcraft/issues/7366),
 [TWAIN PR #8173](https://github.com/storytold/pdfcraft/pull/8173) and
 [scanner UI PR #9274](https://github.com/storytold/pdfcraft/pull/9274).
