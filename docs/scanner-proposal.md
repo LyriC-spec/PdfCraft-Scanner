@@ -1,12 +1,12 @@
 # Scanner integration proposal for upstream
 
-A [short ready-to-post comment](scanner-issue-comment.md) is prepared for the existing issue #7366. It has not been posted.
+A [short comment](scanner-issue-comment.md) was [posted by LyriC-spec](https://github.com/storytold/pdfcraft/issues/7366#issuecomment-7886740335) on 20 December 2026 in the existing issue #7366.
 
 Prepared as a possible follow-up to [PdfCraft issue #7366](https://github.com/storytold/pdfcraft/issues/7366),
 [TWAIN PR #8173](https://github.com/storytold/pdfcraft/pull/8173) and
 [scanner UI PR #9274](https://github.com/storytold/pdfcraft/pull/9274).
-This text has not been posted upstream. It is an offer to coordinate with the existing
-contributors, not a new competing scanner feature request.
+This longer document provides background for the posted comment and offers
+coordination with the existing contributors.
 
 Hi, I have published a Windows scanner implementation that may be useful for this request:
 
